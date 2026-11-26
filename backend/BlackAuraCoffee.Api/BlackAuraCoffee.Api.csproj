@@ -10,7 +10,6 @@
   <ItemGroup>
     <Folder Include="Controllers\" />
     <Folder Include="DTOs\" />
-    <Folder Include="Entities\Enums\" />
     <Folder Include="Middleware\" />
     <Folder Include="Hubs\" />
     <Folder Include="External\" />
