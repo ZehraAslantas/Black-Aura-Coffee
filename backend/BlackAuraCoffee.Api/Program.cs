@@ -1,6 +1,8 @@
 using BlackAuraCoffee.Api.Data;
 using BlackAuraCoffee.Api.Repositories;
 using BlackAuraCoffee.Api.Repositories.Interfaces;
+using BlackAuraCoffee.Api.Services;
+using BlackAuraCoffee.Api.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +12,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
+
+builder.Services.AddScoped<ICategoryService, CategoryService>();
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
