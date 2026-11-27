@@ -117,7 +117,7 @@ public static class DbSeeder
         await context.SaveChangesAsync();
 
         Product Drink(string name, string description, string imageUrl, decimal small, decimal medium, decimal large, bool milk, bool shot)
-        {
+        { // üstteki hazır verilerdeki parametreler bu metotta çalıştı.her nesne için(seed verideki her satır) 1 kere product tablosunun satırını ve her biri için 3 boyut oluşturdu
             var product = new Product { Name = name, Description = description, ImageUrl = imageUrl };
             product.Sizes.Add(new ProductSize { Name = "Küçük", Price = small });
             product.Sizes.Add(new ProductSize { Name = "Orta", Price = medium });

@@ -13,7 +13,6 @@
     <Folder Include="Middleware\" />
     <Folder Include="Hubs\" />
     <Folder Include="External\" />
-    <Folder Include="Repositories\Interfaces\" />
     <Folder Include="Services\Interfaces\" />
     <Folder Include="Validators\" />
   </ItemGroup>
