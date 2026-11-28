@@ -1,4 +1,5 @@
 using BlackAuraCoffee.Api.Data;
+using BlackAuraCoffee.Api.Middleware;
 using BlackAuraCoffee.Api.Repositories;
 using BlackAuraCoffee.Api.Repositories.Interfaces;
 using BlackAuraCoffee.Api.Services;
@@ -20,6 +21,7 @@ builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 var app = builder.Build();
+app.UseMiddleware<GlobalExceptionMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
