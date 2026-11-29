@@ -29,6 +29,15 @@ public class GlobalExceptionMiddleware
                 Title = ex.Message
             });
         }
+        catch (UnauthorizedException ex)
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            await context.Response.WriteAsJsonAsync(new ProblemDetails
+            {
+                Status = StatusCodes.Status401Unauthorized,
+                Title = ex.Message
+            });
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Beklenmeyen hata: {Path}", context.Request.Path);
