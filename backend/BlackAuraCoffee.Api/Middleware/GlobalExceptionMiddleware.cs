@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using BlackAuraCoffee.Api.Exceptions;
+using Microsoft.AspNetCore.Mvc;
 
 namespace BlackAuraCoffee.Api.Middleware;
 
@@ -18,6 +19,15 @@ public class GlobalExceptionMiddleware
         try
         {
             await _next(context);
+        }
+        catch (ConflictException ex)
+        {
+            context.Response.StatusCode = StatusCodes.Status409Conflict;
+            await context.Response.WriteAsJsonAsync(new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = ex.Message
+            });
         }
         catch (Exception ex)
         {
