@@ -1,11 +1,51 @@
 ﻿using BlackAuraCoffee.Api.Entities;
+using BlackAuraCoffee.Api.Entities.Enums;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace BlackAuraCoffee.Api.Data;
 
 public static class DbSeeder
 {
-    public static async Task SeedAsync(AppDbContext context)
+    public static async Task SeedAsync(AppDbContext context, IPasswordHasher<User> passwordHasher, IConfiguration configuration)
+    {
+        await SeedMenuAsync(context);
+        await SeedStaffAsync(context, passwordHasher, configuration);
+    }
+
+    private static async Task SeedStaffAsync(AppDbContext context, IPasswordHasher<User> passwordHasher, IConfiguration configuration)
+    {
+        if (await context.Users.AnyAsync(u => u.Role != UserRole.Musteri))
+        {
+            return;
+        }
+
+        var seed = configuration.GetSection("Seed");
+
+        var barista = new User
+        {
+            FirstName = "Demo",
+            LastName = "Barista",
+            Email = "barista@blackauracoffee.com",
+            Phone = seed["KasaPhone"]!,
+            Role = UserRole.Kasa
+        };
+        barista.PasswordHash = passwordHasher.HashPassword(barista, seed["KasaPassword"]!);
+
+        var yonetici = new User
+        {
+            FirstName = "Demo",
+            LastName = "Yönetici",
+            Email = "yonetici@blackauracoffee.com",
+            Phone = seed["AdminPhone"]!,
+            Role = UserRole.Yonetici
+        };
+        yonetici.PasswordHash = passwordHasher.HashPassword(yonetici, seed["AdminPassword"]!);
+
+        context.Users.AddRange(barista, yonetici);
+        await context.SaveChangesAsync();
+    }
+    private static async Task SeedMenuAsync(AppDbContext context)
     {
         if (await context.Categories.AnyAsync())
         {
@@ -117,7 +157,7 @@ public static class DbSeeder
         await context.SaveChangesAsync();
 
         Product Drink(string name, string description, string imageUrl, decimal small, decimal medium, decimal large, bool milk, bool shot)
-        { // üstteki hazır verilerdeki parametreler bu metotta çalıştı.her nesne için(seed verideki her satır) 1 kere product tablosunun satırını ve her biri için 3 boyut oluşturdu
+        { 
             var product = new Product { Name = name, Description = description, ImageUrl = imageUrl };
             product.Sizes.Add(new ProductSize { Name = "Küçük", Price = small });
             product.Sizes.Add(new ProductSize { Name = "Orta", Price = medium });
