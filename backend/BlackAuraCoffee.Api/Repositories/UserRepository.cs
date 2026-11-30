@@ -34,5 +34,10 @@ namespace BlackAuraCoffee.Api.Repositories
         {
             return await _context.Users.FirstOrDefaultAsync(u => u.Phone == phone);
         }
+
+        public async Task<User?> GetByIdAsync(int id)
+        {
+            return await _context.Users.FindAsync(id);
+        }
     }
 }

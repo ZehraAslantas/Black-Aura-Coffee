@@ -21,14 +21,19 @@ namespace BlackAuraCoffee.Api.Services
             _tokenService = tokenService;
         }
 
+        private static UserDto ToDto(User user)
+        {
+            return new UserDto(user.Id, user.FirstName, user.LastName, user.Email, user.Phone, user.Role.ToString());
+        }
+
         public async Task<UserDto> RegisterAsync(RegisterRequestDto request)
         {
             var email = request.Email.Trim().ToLowerInvariant();
             if (await _userRepository.ExistByEmailAsync(email))
             {
-                throw new ConflictException("Bu e-posta  zaten kayıtlı");
+                throw new ConflictException("Bu e-posta zaten kayıtlı");
             }
-             
+
             if (await _userRepository.ExistByPhoneAsync(request.Phone))
             {
                 throw new ConflictException("Bu telefon numarası zaten kayıtlı");
@@ -44,8 +49,7 @@ namespace BlackAuraCoffee.Api.Services
             user.PasswordHash = _passwordHasher.HashPassword(user, request.Password);
             await _userRepository.AddAsync(user);
 
-            return new UserDto(user.Id, user.FirstName,user.LastName, user.Email, user.Phone , user.Role.ToString());
-
+            return ToDto(user);
         }
 
         public async Task<LoginResponseDto> LoginAsync(LoginRequestDto request)
@@ -69,12 +73,20 @@ namespace BlackAuraCoffee.Api.Services
 
             var (token, expiresAt) = _tokenService.CreateToken(user);
 
-            var userDto = new UserDto(user.Id, user.FirstName, user.LastName, user.Email, user.Phone, user.Role.ToString());
+            var userDto = ToDto(user);
 
             return new LoginResponseDto(token, expiresAt, userDto);
         }
 
-
+        public async Task<UserDto?> GetByIdAsync(int id)
+        {
+            var user = await _userRepository.GetByIdAsync(id);
+            if (user == null)
+            {
+                return null;
+            }
+            return ToDto(user);
+        }
     }
 }
 

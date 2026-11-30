@@ -1,6 +1,8 @@
-﻿using BlackAuraCoffee.Api.DTOs;
+﻿using System.Security.Claims;
+using BlackAuraCoffee.Api.DTOs;
 using BlackAuraCoffee.Api.Services.Interfaces;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BlackAuraCoffee.Api.Controllers;
@@ -43,4 +45,17 @@ public class AuthController : ControllerBase
         return Ok(response);
     }
 
+    [HttpGet("me")]
+    [Authorize]
+
+    public async Task<ActionResult<UserDto>> Me()
+    {
+        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var user = await _authService.GetByIdAsync(userId);
+        if (user == null)
+        { 
+            return NotFound();
+        }
+        return Ok(user);
+    }
 }
