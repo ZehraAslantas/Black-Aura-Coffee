@@ -38,6 +38,24 @@ public class GlobalExceptionMiddleware
                 Title = ex.Message
             });
         }
+        catch (NotFoundException ex)
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            await context.Response.WriteAsJsonAsync(new ProblemDetails
+            {
+                Status = StatusCodes.Status404NotFound,
+                Title = ex.Message
+            });
+        }
+        catch (BadRequestException ex)
+        {
+            context.Response.StatusCode = StatusCodes.Status400BadRequest;
+            await context.Response.WriteAsJsonAsync(new ProblemDetails
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = ex.Message
+            });
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Beklenmeyen hata: {Path}", context.Request.Path);
