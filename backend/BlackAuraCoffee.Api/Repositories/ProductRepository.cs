@@ -32,4 +32,12 @@ public class ProductRepository : IProductRepository
             .ThenInclude(po => po.Option)
             .FirstOrDefaultAsync(p => p.Id == id);
     }
+
+    public async Task<ProductSize?> GetSizeByIdAsync(int productSizeId)
+    {
+        return await _context.ProductSizes
+            .Include(ps => ps.Product)
+                .ThenInclude(p => p.ProductOptions)
+            .FirstOrDefaultAsync(ps => ps.Id == productSizeId);
+    }
 }
