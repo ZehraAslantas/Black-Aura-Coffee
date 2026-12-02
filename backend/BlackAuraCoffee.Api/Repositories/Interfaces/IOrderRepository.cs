@@ -1,0 +1,10 @@
+﻿using BlackAuraCoffee.Api.Entities;
+
+namespace BlackAuraCoffee.Api.Repositories.Interfaces;
+
+public interface IOrderRepository
+{
+    Task<List<Order>> GetByUserIdAsync(int userId);
+    Task<Order?> GetByIdAsync(int id);
+    Task CreateAsync(Order order, List<CartItem> cartItems);
+}
