@@ -17,7 +17,7 @@ public class OrderService : IOrderService
         _orderRepository = orderRepository;
     }
 
-    public async Task<OrderDto> CreateOrderAsync(int userId)
+    public async Task<OrderDto> CreateOrderAsync(int userId, string iyzicoPaymentId, decimal paidAmount)
     {
         var cartItems = await _cartRepository.GetByUserIdAsync(userId);
 
@@ -46,6 +46,15 @@ public class OrderService : IOrderService
             UserId = userId,
             TotalAmount = orderItems.Sum(oi => oi.LineTotal),
             OrderItems = orderItems
+        };
+
+        if (order.TotalAmount != paidAmount)
+            throw new BadRequestException("Sepet tutarı ödenen tutarla uyuşmuyor.");
+
+        order.Payment = new Payment
+        {
+            IyzicoPaymentId = iyzicoPaymentId,
+            Amount = paidAmount
         };
 
         foreach (var group in productGroups)
@@ -106,5 +115,11 @@ public class OrderService : IOrderService
     private static string GenerateOrderNumber()
     {
         return $"BA-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}";
+    }
+
+    public async Task<OrderDto?> GetByIyzicoPaymentIdAsync(string iyzicoPaymentId)
+    {
+        var order = await _orderRepository.GetByIyzicoPaymentIdAsync(iyzicoPaymentId);
+        return order == null ? null : ToDto(order);
     }
 }

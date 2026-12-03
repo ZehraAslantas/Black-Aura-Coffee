@@ -58,8 +58,11 @@ public class AppDbContext : DbContext
                 .HasForeignKey<Payment>(p => p.OrderId);
         });
 
-        modelBuilder.Entity<Payment>()
-            .Property(p => p.Status).HasConversion<string>().HasMaxLength(20);
+        modelBuilder.Entity<Payment>(e =>
+        {
+            e.HasIndex(p => p.IyzicoPaymentId).IsUnique();
+            e.Property(p => p.Status).HasConversion<string>().HasMaxLength(20);
+        });
 
         modelBuilder.Entity<OrderItem>()
             .HasOne(oi => oi.Product).WithMany()

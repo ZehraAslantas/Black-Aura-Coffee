@@ -1,6 +1,7 @@
 using System.Text;
 using BlackAuraCoffee.Api.Data;
 using BlackAuraCoffee.Api.Entities;
+using BlackAuraCoffee.Api.External;
 using BlackAuraCoffee.Api.Middleware;
 using BlackAuraCoffee.Api.Repositories;
 using BlackAuraCoffee.Api.Repositories.Interfaces;
@@ -56,6 +57,8 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IIyzicoService, IyzicoService>();
+builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

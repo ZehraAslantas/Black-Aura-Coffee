@@ -7,4 +7,5 @@ public interface IOrderRepository
     Task<List<Order>> GetByUserIdAsync(int userId);
     Task<Order?> GetByIdAsync(int id);
     Task CreateAsync(Order order, List<CartItem> cartItems);
+    Task<Order?> GetByIyzicoPaymentIdAsync(string iyzicoPaymentId);
 }

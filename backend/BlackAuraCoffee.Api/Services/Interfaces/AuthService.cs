@@ -2,11 +2,10 @@
 using BlackAuraCoffee.Api.Entities;
 using BlackAuraCoffee.Api.Exceptions;
 using BlackAuraCoffee.Api.Repositories.Interfaces;
-using BlackAuraCoffee.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 
 
-namespace BlackAuraCoffee.Api.Services
+namespace BlackAuraCoffee.Api.Services.Interfaces
 {
     public class AuthService : IAuthService
     {

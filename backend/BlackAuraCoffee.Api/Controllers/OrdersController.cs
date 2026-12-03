@@ -17,12 +17,6 @@ public class OrdersController : ControllerBase
         _orderService = orderService;
     }
 
-    [HttpPost]
-    public async Task<IActionResult> Create()
-    {
-        var order = await _orderService.CreateOrderAsync(GetUserId());
-        return CreatedAtAction(nameof(GetById), new { id = order.Id }, order);
-    }
 
     [HttpGet]
     public async Task<IActionResult> GetMyOrders()

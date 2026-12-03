@@ -4,7 +4,8 @@ namespace BlackAuraCoffee.Api.Services.Interfaces;
 
 public interface IOrderService
 {
-    Task<OrderDto> CreateOrderAsync(int userId);
+    Task<OrderDto> CreateOrderAsync(int userId, string iyzicoPaymentId, decimal paidAmount);
     Task<List<OrderDto>> GetMyOrdersAsync(int userId);
     Task<OrderDto> GetMyOrderByIdAsync(int userId, int orderId);
+    Task<OrderDto?> GetByIyzicoPaymentIdAsync(string iyzicoPaymentId);
 }

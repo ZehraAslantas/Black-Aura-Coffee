@@ -29,6 +29,14 @@ public class OrderRepository : IOrderRepository
             .FirstOrDefaultAsync(o => o.Id == id);
     }
 
+    public async Task<Order?> GetByIyzicoPaymentIdAsync(string iyzicoPaymentId)
+    {
+        return await _context.Orders
+            .Include(o => o.OrderItems)
+            .ThenInclude(oi => oi.OrderItemOptions)
+            .FirstOrDefaultAsync(o => o.Payment != null && o.Payment.IyzicoPaymentId == iyzicoPaymentId);
+    }
+
     public async Task<List<Order>> GetByUserIdAsync(int userId)
     {
         return await _context.Orders

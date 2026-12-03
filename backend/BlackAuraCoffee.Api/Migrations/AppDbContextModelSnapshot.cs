@@ -278,7 +278,7 @@ namespace BlackAuraCoffee.Api.Migrations
 
                     b.Property<string>("IyzicoPaymentId")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<int>("OrderId")
                         .HasColumnType("int");
@@ -295,6 +295,9 @@ namespace BlackAuraCoffee.Api.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IyzicoPaymentId")
+                        .IsUnique();
 
                     b.HasIndex("OrderId")
                         .IsUnique();
