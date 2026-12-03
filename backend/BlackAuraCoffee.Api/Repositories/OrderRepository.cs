@@ -1,5 +1,6 @@
 ﻿using BlackAuraCoffee.Api.Data;
 using BlackAuraCoffee.Api.Entities;
+using BlackAuraCoffee.Api.Entities.Enums;
 using BlackAuraCoffee.Api.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,6 +20,20 @@ public class OrderRepository : IOrderRepository
         await _context.Orders.AddAsync(order);
         _context.CartItems.RemoveRange(cartItems);
         await _context.SaveChangesAsync();
+    }
+
+    public async Task<List<Order>> GetActiveOrdersAsync()
+    {
+        return await _context.Orders
+     .Where(o => o.Status == OrderStatus.Paid
+              || o.Status == OrderStatus.Preparing
+              || o.Status == OrderStatus.Ready)
+     .Include(o => o.User)
+     .Include(o => o.OrderItems)
+         .ThenInclude(oi => oi.OrderItemOptions)
+     .OrderBy(o => o.CreatedAt)
+     .ToListAsync();
+
     }
 
     public async Task<Order?> GetByIdAsync(int id)
@@ -45,5 +60,9 @@ public class OrderRepository : IOrderRepository
                 .ThenInclude(oi => oi.OrderItemOptions)
             .OrderByDescending(o => o.CreatedAt)
             .ToListAsync();
+    }
+    public async Task SaveChangesAsync()
+    {
+        await _context.SaveChangesAsync();
     }
 }
