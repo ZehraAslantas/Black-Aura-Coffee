@@ -65,4 +65,12 @@ public class OrderRepository : IOrderRepository
     {
         await _context.SaveChangesAsync();
     }
+    public async Task<Order?> GetByIdForCancelAsync(int id)
+    {
+        return await _context.Orders
+            .Include(o => o.Payment)
+            .Include(o => o.OrderItems)
+                .ThenInclude(oi => oi.Product)
+            .FirstOrDefaultAsync(o => o.Id == id);
+    }
 }

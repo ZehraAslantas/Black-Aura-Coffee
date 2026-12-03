@@ -1,6 +1,8 @@
 ﻿using BlackAuraCoffee.Api.DTOs;
 using BlackAuraCoffee.Api.Entities;
+using BlackAuraCoffee.Api.Entities.Enums;
 using BlackAuraCoffee.Api.Exceptions;
+using BlackAuraCoffee.Api.External;
 using BlackAuraCoffee.Api.Repositories.Interfaces;
 using BlackAuraCoffee.Api.Services.Interfaces;
 
@@ -10,11 +12,13 @@ public class OrderService : IOrderService
 {
     private readonly ICartRepository _cartRepository;
     private readonly IOrderRepository _orderRepository;
+    private readonly IIyzicoService _iyzicoService;
 
-    public OrderService(ICartRepository cartRepository, IOrderRepository orderRepository)
+    public OrderService(ICartRepository cartRepository, IOrderRepository orderRepository, IIyzicoService iyzicoService)
     {
         _cartRepository = cartRepository;
         _orderRepository = orderRepository;
+        _iyzicoService = iyzicoService;
     }
 
     public async Task<OrderDto> CreateOrderAsync(int userId, string iyzicoPaymentId, decimal paidAmount)
@@ -121,5 +125,42 @@ public class OrderService : IOrderService
     {
         var order = await _orderRepository.GetByIyzicoPaymentIdAsync(iyzicoPaymentId);
         return order == null ? null : ToDto(order);
+    }
+
+    public async Task CancelOrderAsync(int orderId, int userId, bool isStaff, string ip)
+    {
+        var order = await _orderRepository.GetByIdForCancelAsync(orderId);
+
+        if (order == null || (!isStaff && order.UserId != userId))
+            throw new NotFoundException("Sipariş bulunamadı.");
+
+        var canCancel = isStaff
+            ? order.Status == OrderStatus.Paid || order.Status == OrderStatus.Preparing
+            : order.Status == OrderStatus.Paid;
+
+        if (!canCancel)
+            throw new BadRequestException("Bu sipariş artık iptal edilemez.");
+
+        if (order.Payment != null)
+        {
+            var refunded = await _iyzicoService.CancelPaymentAsync(order.Payment.IyzicoPaymentId, ip);
+            if (!refunded)
+                throw new BadRequestException("İade işlemi başarısız oldu. Lütfen tekrar deneyin.");
+
+            order.Payment.Status = PaymentStatus.Refunded;
+            order.Payment.RefundedAt = DateTime.UtcNow;
+        }
+
+        foreach (var item in order.OrderItems)
+        {
+            if (item.Product?.StockQuantity != null)
+                item.Product.StockQuantity += item.Quantity;
+        }
+
+        order.Status = OrderStatus.Cancelled;
+        order.CancelledByUserId = userId;
+        order.CancelledAt = DateTime.UtcNow;
+
+        await _orderRepository.SaveChangesAsync();
     }
 }

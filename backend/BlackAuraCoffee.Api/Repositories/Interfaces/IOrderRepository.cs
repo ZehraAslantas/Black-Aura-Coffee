@@ -10,4 +10,5 @@ public interface IOrderRepository
     Task<Order?> GetByIyzicoPaymentIdAsync(string iyzicoPaymentId);
     Task SaveChangesAsync();
     Task<List<Order>> GetActiveOrdersAsync();
+    Task<Order?> GetByIdForCancelAsync(int id);
 }

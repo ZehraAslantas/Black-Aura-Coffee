@@ -32,6 +32,18 @@ public class OrdersController : ControllerBase
         return Ok(order);
     }
 
+    private string GetIp()
+    {
+        var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
+        return string.IsNullOrEmpty(ip) || ip == "::1" ? "127.0.0.1" : ip;
+    }
     private int GetUserId() => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    
+    [HttpPut("{id}/cancel")]
+    public async Task<IActionResult> Cancel(int id)
+    {
+        await _orderService.CancelOrderAsync(id, GetUserId(), false, GetIp());
+        return NoContent();
+    }
 }
 

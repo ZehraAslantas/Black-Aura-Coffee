@@ -11,10 +11,12 @@ namespace BlackAuraCoffee.Api.Controllers;
 public class CashierController : ControllerBase
 {
     private readonly ICashierService _cashierService;
+    private readonly IOrderService _orderService;
 
-    public CashierController(ICashierService cashierService)
+    public CashierController(ICashierService cashierService, IOrderService orderService)
     {
         _cashierService = cashierService;
+        _orderService = orderService;
     }
 
     [HttpGet]
@@ -32,4 +34,16 @@ public class CashierController : ControllerBase
     }
 
     private int GetUserId() => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+    [HttpPut("{id}/cancel")]
+    public async Task<IActionResult> Cancel(int id)
+    {
+        await _orderService.CancelOrderAsync(id, GetUserId(), true, GetIp());
+        return NoContent();
+    }
+    private string GetIp()
+    {
+        var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
+        return string.IsNullOrEmpty(ip) || ip == "::1" ? "127.0.0.1" : ip;
+    }
 }

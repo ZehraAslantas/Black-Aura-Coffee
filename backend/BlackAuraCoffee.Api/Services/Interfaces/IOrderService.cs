@@ -8,4 +8,5 @@ public interface IOrderService
     Task<List<OrderDto>> GetMyOrdersAsync(int userId);
     Task<OrderDto> GetMyOrderByIdAsync(int userId, int orderId);
     Task<OrderDto?> GetByIyzicoPaymentIdAsync(string iyzicoPaymentId);
+    Task CancelOrderAsync(int orderId, int userId, bool isStaff, string ip);
 }
