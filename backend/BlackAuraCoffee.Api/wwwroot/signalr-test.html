@@ -1,0 +1,61 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <title>SignalR Test</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 700px;
+            margin: 30px auto;
+        }
+
+        textarea {
+            width: 100%;
+            height: 80px;
+        }
+
+        #log {
+            background: #222;
+            color: #9f9;
+            padding: 12px;
+            min-height: 200px;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <h2>SignalR Test</h2>
+    <p>Token:</p>
+    <textarea id="token"></textarea>
+    <p><button id="connect">Bağlan</button></p>
+    <div id="log"></div>
+
+    <script>
+        const log = text => {
+            document.getElementById("log").textContent += new Date().toLocaleTimeString() + "  " + text + "\n";
+        };
+
+        document.getElementById("connect").onclick = async () => {
+            const token = document.getElementById("token").value.trim();
+
+            const connection = new signalR.HubConnectionBuilder()
+                .withUrl("/hubs/orders", { accessTokenFactory: () => token })
+                .withAutomaticReconnect()
+                .build();
+
+            connection.on("NewOrder", data => log("🔔 YENİ SİPARİŞ: #" + data.orderNumber));
+            connection.on("OrderReady", data => log("☕ SİPARİŞİN HAZIR: #" + data.orderNumber));
+
+            try {
+                await connection.start();
+                log("Bağlandı. Bildirim bekleniyor...");
+            } catch (err) {
+                log("Bağlantı hatası: " + err);
+            }
+        };
+    </script>
+</body>
+</html>

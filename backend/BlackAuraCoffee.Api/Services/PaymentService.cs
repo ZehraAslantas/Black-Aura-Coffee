@@ -1,8 +1,10 @@
 ﻿using BlackAuraCoffee.Api.DTOs;
 using BlackAuraCoffee.Api.Exceptions;
 using BlackAuraCoffee.Api.External;
+using BlackAuraCoffee.Api.Hubs;
 using BlackAuraCoffee.Api.Repositories.Interfaces;
 using BlackAuraCoffee.Api.Services.Interfaces;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
 namespace BlackAuraCoffee.Api.Services;
@@ -13,14 +15,15 @@ public class PaymentService : IPaymentService
     private readonly IUserRepository _userRepository;
     private readonly IOrderService _orderService;
     private readonly IIyzicoService _iyzicoService;
+    private readonly IHubContext<OrderHub> _hubContext;
 
-    public PaymentService(ICartRepository cartRepository, IUserRepository userRepository,
-        IOrderService orderService, IIyzicoService iyzicoService)
+    public PaymentService(ICartRepository cartRepository, IUserRepository userRepository, IOrderService orderService, IIyzicoService iyzicoService, IHubContext<OrderHub> hubContext)
     {
         _cartRepository = cartRepository;
         _userRepository = userRepository;
         _orderService = orderService;
         _iyzicoService = iyzicoService;
+        _hubContext = hubContext;
     }
 
     public async Task<string> StartCheckoutAsync(int userId, string ip, string callbackUrl)
@@ -87,10 +90,12 @@ public class PaymentService : IPaymentService
             await _iyzicoService.CancelPaymentAsync(payment.PaymentId, ip);
             throw new BadRequestException("Ödeme bilgisi doğrulanamadı. Ödemeniz iade edildi.");
         }
-
         try
         {
-            return await _orderService.CreateOrderAsync(userId, payment.PaymentId, payment.PaidPrice);
+            var order = await _orderService.CreateOrderAsync(userId, payment.PaymentId, payment.PaidPrice);
+            await _hubContext.Clients.Group(OrderHub.CashiersGroup)
+                .SendAsync("NewOrder", new { order.Id, order.OrderNumber });
+            return order;
         }
         catch (BadRequestException ex)
         {
@@ -99,10 +104,11 @@ public class PaymentService : IPaymentService
         }
         catch (DbUpdateException)
         {
-            var order = await _orderService.GetByIyzicoPaymentIdAsync(payment.PaymentId);
-            if (order != null)
-                return order;
+            var existing = await _orderService.GetByIyzicoPaymentIdAsync(payment.PaymentId);
+            if (existing != null)
+                return existing;
             throw;
         }
     }
+
 }
