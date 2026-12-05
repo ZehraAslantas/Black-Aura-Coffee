@@ -53,7 +53,7 @@ public class OrderService : IOrderService
         };
 
         if (order.TotalAmount != paidAmount)
-            throw new BadRequestException("Sepet tutarı ödenen tutarla uyuşmuyor.");
+            throw new BadRequestException("Ödeme sırasında sepetinizin tutarı değişti (fiyat güncellemesi ya da sepette değişiklik). Lütfen sepetinizi kontrol edip tekrar deneyin.");
 
         order.Payment = new Payment
         {

@@ -13,10 +13,13 @@ public class AdminController : ControllerBase
 {
     private readonly IAdminService _adminService;
     private readonly IValidator<UpdateStockRequestDto> _updateStockValidator;
-    public AdminController(IAdminService adminService, IValidator<UpdateStockRequestDto> updateStockValidator)
+    private readonly IValidator<UpdatePriceRequestDto> _updatePriceValidator;
+
+    public AdminController(IAdminService adminService, IValidator<UpdateStockRequestDto> updateStockValidator, IValidator<UpdatePriceRequestDto> updatePriceValidator)
     {
         _adminService = adminService;
         _updateStockValidator = updateStockValidator;
+        _updatePriceValidator = updatePriceValidator;
     }
 
     [HttpPut("products/{id}/availability")]
@@ -36,6 +39,18 @@ public class AdminController : ControllerBase
         }
 
         await _adminService.UpdateStockAsync(id, request.StockQuantity);
+        return NoContent();
+    }
+
+    [HttpPut("sizes/{id}/price")]
+    public async Task<IActionResult> UpdatePrice(int id, [FromBody] UpdatePriceRequestDto request)
+    {
+        var validation = await _updatePriceValidator.ValidateAsync(request);
+        if (!validation.IsValid) 
+        {
+            return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
+        }
+         await _adminService.UpdatePriceAsync(id, request.Price);
         return NoContent();
     }
 }

@@ -22,7 +22,6 @@ public class AdminService : IAdminService
 
         await _productRepository.SaveChangesAsync();
     }
-
     public async Task UpdateStockAsync(int productId, int stockQuantity)
     {
         var product = await _productRepository.GetByIdAsync(productId) 
@@ -34,6 +33,13 @@ public class AdminService : IAdminService
         }
         product.StockQuantity = stockQuantity;
          await _productRepository.SaveChangesAsync();
-
     }
-} 
+    public async Task UpdatePriceAsync(int sizeId, decimal price)
+    {
+        var size = await _productRepository.GetSizeByIdAsync(sizeId)
+            ?? throw new NotFoundException("Ürün boyutu bulunamadı.");
+         size.Price = price;
+        await _productRepository.SaveChangesAsync();
+    }
+
+}
