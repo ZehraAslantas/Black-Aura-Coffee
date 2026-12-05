@@ -3,4 +3,5 @@
 public interface IAdminService
 {
     Task SetAvailabilityAsync(int productId, bool isAvailable);
+    Task UpdateStockAsync(int productId, int stockQuantity);
 }

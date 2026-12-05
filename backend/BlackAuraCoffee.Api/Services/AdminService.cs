@@ -22,4 +22,18 @@ public class AdminService : IAdminService
 
         await _productRepository.SaveChangesAsync();
     }
-}
+
+    public async Task UpdateStockAsync(int productId, int stockQuantity)
+    {
+        var product = await _productRepository.GetByIdAsync(productId) 
+            ?? throw new NotFoundException("Ürün Bulunamadı.");
+
+        if(product.StockQuantity == null)
+        {
+            throw new BadRequestException("Bu ürünün stoğu takip edilmiyor");
+        }
+        product.StockQuantity = stockQuantity;
+         await _productRepository.SaveChangesAsync();
+
+    }
+} 
