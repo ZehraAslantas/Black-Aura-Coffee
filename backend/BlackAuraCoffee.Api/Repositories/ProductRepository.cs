@@ -40,4 +40,9 @@ public class ProductRepository : IProductRepository
                 .ThenInclude(p => p.ProductOptions)
             .FirstOrDefaultAsync(ps => ps.Id == productSizeId);
     }
+
+    public async Task SaveChangesAsync()
+    {
+        await _context.SaveChangesAsync();
+    }
 }
