@@ -9,4 +9,9 @@ public interface IAdminService
     Task UpdatePriceAsync(int sizeId, decimal price);
     Task<List<AdminProductDto>> GetAllProductsAsync();
     Task<AdminProductDto> CreateProductAsync(CreateProductRequestDto request);
+    Task<StaffDto> CreateStaffAsync(RegisterRequestDto request);
+    Task<List<StaffDto>> GetStaffAsync();
+    Task DeactivateStaffAsync(int id);
+    Task ActivateStaffAsync(int id);
+    Task ResetStaffPasswordAsync(int id, string newPassword);
 }

@@ -1,8 +1,10 @@
 ﻿using BlackAuraCoffee.Api.DTOs;
 using BlackAuraCoffee.Api.Entities;
+using BlackAuraCoffee.Api.Entities.Enums;
 using BlackAuraCoffee.Api.Exceptions;
 using BlackAuraCoffee.Api.Repositories.Interfaces;
 using BlackAuraCoffee.Api.Services.Interfaces;
+using Microsoft.AspNetCore.Identity;
 
 namespace BlackAuraCoffee.Api.Services;
 
@@ -10,11 +12,15 @@ public class AdminService : IAdminService
 {
     private readonly IProductRepository _productRepository;
     private readonly ICategoryRepository _categoryRepository;
+    private readonly IUserRepository _userRepository;
+    private readonly IPasswordHasher<User> _passwordHasher;
 
-    public AdminService(IProductRepository productRepository, ICategoryRepository categoryRepository)
+    public AdminService(IProductRepository productRepository, ICategoryRepository categoryRepository, IUserRepository userRepository, IPasswordHasher<User> passwordHasher)
     {
         _productRepository = productRepository;
         _categoryRepository = categoryRepository;
+        _userRepository = userRepository;
+        _passwordHasher = passwordHasher;
     }
 
     public async Task SetAvailabilityAsync(int productId, bool isAvailable)
@@ -97,5 +103,72 @@ public class AdminService : IAdminService
 
         product.Category = category;
         return ToAdminProductDto(product);
+    }
+
+    private static StaffDto ToStaffDto(User user)
+    {
+        return new StaffDto(user.Id, user.FirstName, user.LastName, user.Email, user.Phone, user.IsActive);
+    }
+    public async Task<StaffDto> CreateStaffAsync(RegisterRequestDto request)
+    {
+        var email = request.Email.Trim().ToLowerInvariant();
+        if (await _userRepository.ExistByEmailAsync(email))
+        {
+            throw new ConflictException("Bu e-posta zaten kayıtlı");
+        }
+
+        if (await _userRepository.ExistByPhoneAsync(request.Phone))
+        {
+            throw new ConflictException("Bu telefon numarası zaten kayıtlı");
+        }
+
+        var user = new User
+        {
+            FirstName = request.FirstName.Trim(),
+            LastName = request.LastName.Trim(),
+            Email = email,
+            Phone = request.Phone.Trim(),
+            Role = UserRole.Kasa
+        };
+        user.PasswordHash = _passwordHasher.HashPassword(user, request.Password);
+        await _userRepository.AddAsync(user);
+
+        return ToStaffDto(user);
+    }
+    private async Task<User> GetStaffMemberAsync(int staffId)
+    {
+        var staff = await _userRepository.GetByIdAsync(staffId);
+        if((staff == null) || (staff.Role != UserRole.Kasa))
+        {
+            throw new NotFoundException("Barista bulunamadı.");
+        }
+        return staff;
+    }
+
+    public async Task<List<StaffDto>> GetStaffAsync()
+    {
+        var staff = await _userRepository.GetByRoleAsync(UserRole.Kasa);
+        return staff.Select(ToStaffDto).ToList();
+    }
+    public async Task DeactivateStaffAsync(int id)
+    {
+        var staff = await GetStaffMemberAsync(id);
+        staff.IsActive = false;
+        await _userRepository.SaveChangesAsync();
+    }
+
+    public async Task ActivateStaffAsync(int id)
+    {
+        var staff = await GetStaffMemberAsync(id);
+        staff.IsActive = true;
+        await _userRepository.SaveChangesAsync();
+    }
+
+    public async Task ResetStaffPasswordAsync(int id, string newPassword)
+    {
+        var staff = await GetStaffMemberAsync(id);
+        staff.PasswordHash = _passwordHasher.HashPassword(staff, newPassword);
+        await _userRepository.SaveChangesAsync();
+
     }
 }

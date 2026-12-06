@@ -2,10 +2,11 @@
 using BlackAuraCoffee.Api.Entities;
 using BlackAuraCoffee.Api.Exceptions;
 using BlackAuraCoffee.Api.Repositories.Interfaces;
+using BlackAuraCoffee.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 
 
-namespace BlackAuraCoffee.Api.Services.Interfaces
+namespace BlackAuraCoffee.Api.Services
 {
     public class AuthService : IAuthService
     {
@@ -59,17 +60,16 @@ namespace BlackAuraCoffee.Api.Services.Interfaces
             {
                 throw new UnauthorizedException("Telefon veya şifre hatalı.");
             }
-            if (!user.IsActive)
-            {
-                throw new UnauthorizedException("Telefon veya şifre hatalı.");
-            }
             
             var result = _passwordHasher.VerifyHashedPassword(user,user.PasswordHash, request.Password);
             if (result == PasswordVerificationResult.Failed)
             {
                 throw new UnauthorizedException("Telefon veya şifre hatalı.");
             }
-
+            if (user.IsActive == false)
+            {
+                throw new UnauthorizedException("Hesabınız pasif durumda. Yöneticinizle görüşün.");
+            }
             var (token, expiresAt) = _tokenService.CreateToken(user);
 
             var userDto = ToDto(user);

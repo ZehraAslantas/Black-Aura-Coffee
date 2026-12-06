@@ -1,5 +1,6 @@
 ﻿using BlackAuraCoffee.Api.Data;
 using BlackAuraCoffee.Api.Entities;
+using BlackAuraCoffee.Api.Entities.Enums;
 using BlackAuraCoffee.Api.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -38,6 +39,18 @@ namespace BlackAuraCoffee.Api.Repositories
         public async Task<User?> GetByIdAsync(int id)
         {
             return await _context.Users.FindAsync(id);
+        }
+        public async Task<List<User>> GetByRoleAsync(UserRole role)
+        {
+            return await _context.Users
+                .Where(u => u.Role == role)
+                .OrderBy(u => u.FirstName)
+                .ToListAsync();
+        }
+
+        public async Task SaveChangesAsync()
+        {
+            await _context.SaveChangesAsync();
         }
     }
 }

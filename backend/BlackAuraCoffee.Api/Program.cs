@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text;
 using BlackAuraCoffee.Api.Data;
 using BlackAuraCoffee.Api.Entities;
@@ -86,6 +87,21 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 if (!string.IsNullOrEmpty(accessToken) && context.HttpContext.Request.Path.StartsWithSegments("/hubs"))
                     context.Token = accessToken;
                 return Task.CompletedTask;
+            },
+            OnTokenValidated = async context =>
+            {
+                var userId = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (userId == null)
+                {
+                    context.Fail("Geçersiz token.");
+                    return;
+                }
+
+                var userRepository = context.HttpContext.RequestServices.GetRequiredService<IUserRepository>();
+                var user = await userRepository.GetByIdAsync(int.Parse(userId));
+
+                if (user == null || !user.IsActive)
+                    context.Fail("Hesap pasif.");
             }
         };
     });
