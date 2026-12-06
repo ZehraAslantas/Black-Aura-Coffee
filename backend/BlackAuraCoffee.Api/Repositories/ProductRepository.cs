@@ -45,4 +45,31 @@ public class ProductRepository : IProductRepository
     {
         await _context.SaveChangesAsync();
     }
+
+    public async Task<List<Product>> GetAllAsync()
+    {
+         return await _context.Products
+         .Include(p => p.Category)
+         .Include(p => p.Sizes)
+         .OrderBy(p => p.CategoryId)
+         .ToListAsync();
+    }
+
+    public Task<List<Option>> GetOptionsByIdsAsync(List<int> optionIds)
+    {
+        throw new NotImplementedException();
+    }
+
+    public async Task<List<Option>> GetOptionsByIdsAsync(List<int> optionIds)
+    {
+        return await _context.Options
+            .Where(o => optionIds.Contains(o.Id))
+            .ToListAsync();
+    }
+
+    public async Task AddAsync(Product product)
+    {
+        await _context.Products.AddAsync(product);
+        await _context.SaveChangesAsync();
+    }
 }

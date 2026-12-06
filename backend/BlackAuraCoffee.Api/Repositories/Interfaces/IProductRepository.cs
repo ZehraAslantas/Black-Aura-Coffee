@@ -10,4 +10,7 @@ public interface IProductRepository
     Task<List<Product>> GetByCategoryIdAsync(int categoryId);
     Task<ProductSize?> GetSizeByIdAsync(int productSizeId);
     Task SaveChangesAsync();
+    Task<List<Product>> GetAllAsync();
+    Task<List<Option>> GetOptionsByIdsAsync(List<int> optionIds);
+    Task AddAsync(Product product);
 }

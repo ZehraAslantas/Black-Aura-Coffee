@@ -1,4 +1,6 @@
-﻿using BlackAuraCoffee.Api.Exceptions;
+﻿using BlackAuraCoffee.Api.DTOs;
+using BlackAuraCoffee.Api.Entities;
+using BlackAuraCoffee.Api.Exceptions;
 using BlackAuraCoffee.Api.Repositories.Interfaces;
 using BlackAuraCoffee.Api.Services.Interfaces;
 
@@ -7,10 +9,12 @@ namespace BlackAuraCoffee.Api.Services;
 public class AdminService : IAdminService
 {
     private readonly IProductRepository _productRepository;
+    private readonly ICategoryRepository _categoryRepository;
 
-    public AdminService(IProductRepository productRepository)
+    public AdminService(IProductRepository productRepository, ICategoryRepository categoryRepository)
     {
         _productRepository = productRepository;
+        _categoryRepository = categoryRepository;
     }
 
     public async Task SetAvailabilityAsync(int productId, bool isAvailable)
@@ -42,4 +46,56 @@ public class AdminService : IAdminService
         await _productRepository.SaveChangesAsync();
     }
 
+    public async Task<List<AdminProductDto>> GetAllProductsAsync()
+    {
+        var products = await _productRepository.GetAllAsync();
+        return products.Select(ToAdminProductDto).ToList();
+    }
+
+    private static AdminProductDto ToAdminProductDto(Product product)
+    {
+        var sizes = product.Sizes
+            .Select(s => new ProductSizeDto(s.Id, s.Name, s.Label, s.Price))
+            .ToList();
+
+        return new AdminProductDto(
+            product.Id,
+            product.Name,
+            product.Category.Name,
+            product.IsAvailable,
+            product.StockQuantity,
+            sizes);
+    }
+    public async Task<AdminProductDto> CreateProductAsync(CreateProductRequestDto request)
+    {
+        var category = await _categoryRepository.GetByIdAsync(request.CategoryId)
+            ?? throw new NotFoundException("Kategori bulunamadı.");
+
+        var optionIds = request.OptionIds.Distinct().ToList();
+        var options = await _productRepository.GetOptionsByIdsAsync(optionIds);
+
+        if (options.Count != optionIds.Count)
+            throw new BadRequestException("Seçeneklerden biri geçersiz.");
+
+        var product = new Product
+        {
+            Name = request.Name,
+            Description = request.Description,
+            ImageUrl = request.ImageUrl,
+            CategoryId = request.CategoryId,
+            StockQuantity = request.StockQuantity,
+            IsAvailable = true,
+            Sizes = request.Sizes
+                .Select(s => new ProductSize { Name = s.Name, Price = s.Price })
+                .ToList(),
+            ProductOptions = optionIds
+                .Select(id => new ProductOption { OptionId = id })
+                .ToList()
+        };
+
+        await _productRepository.AddAsync(product);
+
+        product.Category = category;
+        return ToAdminProductDto(product);
+    }
 }

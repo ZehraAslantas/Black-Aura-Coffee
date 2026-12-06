@@ -14,12 +14,14 @@ public class AdminController : ControllerBase
     private readonly IAdminService _adminService;
     private readonly IValidator<UpdateStockRequestDto> _updateStockValidator;
     private readonly IValidator<UpdatePriceRequestDto> _updatePriceValidator;
+    private readonly IValidator<CreateProductRequestDto> _createProductValidator;
 
-    public AdminController(IAdminService adminService, IValidator<UpdateStockRequestDto> updateStockValidator, IValidator<UpdatePriceRequestDto> updatePriceValidator)
+    public AdminController(IAdminService adminService, IValidator<UpdateStockRequestDto> updateStockValidator, IValidator<UpdatePriceRequestDto> updatePriceValidator, IValidator<CreateProductRequestDto> createProductValidator)
     {
         _adminService = adminService;
         _updateStockValidator = updateStockValidator;
         _updatePriceValidator = updatePriceValidator;
+        _createProductValidator = createProductValidator;
     }
 
     [HttpPut("products/{id}/availability")]
@@ -52,5 +54,23 @@ public class AdminController : ControllerBase
         }
          await _adminService.UpdatePriceAsync(id, request.Price);
         return NoContent();
+    }
+
+    [HttpGet("products")]
+    public async Task<IActionResult> GetAllProducts()
+    {
+        var products = await _adminService.GetAllProductsAsync();
+        return Ok(products);
+    }
+
+    [HttpPost("products")]
+    public async Task<IActionResult> CreateProduct([FromBody] CreateProductRequestDto request)
+    {
+        var validation = await _createProductValidator.ValidateAsync(request);
+        if (!validation.IsValid)
+            return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
+
+        var product = await _adminService.CreateProductAsync(request);
+        return Created($"/api/products/{product.Id}", product);
     }
 }
