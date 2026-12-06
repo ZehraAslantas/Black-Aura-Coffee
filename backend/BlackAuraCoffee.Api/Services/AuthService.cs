@@ -86,6 +86,22 @@ namespace BlackAuraCoffee.Api.Services
             }
             return ToDto(user);
         }
+
+        public async Task ChangePasswordAsync(int userId, string currentPassword, string newPassword)
+        {
+            var user = await _userRepository.GetByIdAsync(userId);
+            if(user == null)
+            {
+                throw new NotFoundException("Kullanıcı bulunamadı.");
+            }
+            var result = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, currentPassword);
+            if (result == PasswordVerificationResult.Failed)
+            {
+                throw new BadRequestException("Mevcut şifre hatalı.");
+            }
+            user.PasswordHash = _passwordHasher.HashPassword(user, newPassword);
+            await _userRepository.SaveChangesAsync();      
+        }
     }
 }
 

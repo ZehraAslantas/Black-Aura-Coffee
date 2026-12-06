@@ -14,11 +14,14 @@ public class AuthController : ControllerBase
     private readonly IAuthService _authService;
     private readonly IValidator<RegisterRequestDto> _registerValidator;
     private readonly IValidator<LoginRequestDto> _loginValidator;
-    public AuthController(IAuthService authService, IValidator<RegisterRequestDto> validator, IValidator<LoginRequestDto> validator1)
+    private readonly IValidator<ChangePasswordRequestDto> _changePasswordValidator;
+
+    public AuthController(IAuthService authService, IValidator<RegisterRequestDto> registerValidator, IValidator<LoginRequestDto> loginValidator, IValidator<ChangePasswordRequestDto> changePasswordValidator)
     {
         _authService = authService;
-        _registerValidator = validator;
-        _loginValidator = validator1;
+        _registerValidator = registerValidator;
+        _loginValidator = loginValidator;
+        _changePasswordValidator = changePasswordValidator;
     }
 
     [HttpPost("register")]
@@ -57,5 +60,18 @@ public class AuthController : ControllerBase
             return NotFound();
         }
         return Ok(user);
+    }
+
+    [HttpPut("change-password")]
+    [Authorize]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequestDto request)
+    {
+        var validation = await _changePasswordValidator.ValidateAsync(request);
+        if (!validation.IsValid) {
+            return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
+        }
+        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        await _authService.ChangePasswordAsync(userId, request.CurrentPassword,request.NewPassword);
+        return NoContent();
     }
 }
