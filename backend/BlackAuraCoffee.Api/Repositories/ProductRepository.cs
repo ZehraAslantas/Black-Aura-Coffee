@@ -55,11 +55,6 @@ public class ProductRepository : IProductRepository
          .ToListAsync();
     }
 
-    public Task<List<Option>> GetOptionsByIdsAsync(List<int> optionIds)
-    {
-        throw new NotImplementedException();
-    }
-
     public async Task<List<Option>> GetOptionsByIdsAsync(List<int> optionIds)
     {
         return await _context.Options
