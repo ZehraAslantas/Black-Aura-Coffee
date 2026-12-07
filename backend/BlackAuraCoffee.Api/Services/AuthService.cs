@@ -4,6 +4,9 @@ using BlackAuraCoffee.Api.Exceptions;
 using BlackAuraCoffee.Api.Repositories.Interfaces;
 using BlackAuraCoffee.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
+using System.Security.Cryptography;
+using System.Text;
+using BlackAuraCoffee.Api.External;
 
 
 namespace BlackAuraCoffee.Api.Services
@@ -13,12 +16,18 @@ namespace BlackAuraCoffee.Api.Services
         private readonly IUserRepository _userRepository;
         private readonly IPasswordHasher<User> _passwordHasher;
         private readonly ITokenService _tokenService;
+        private readonly IPasswordResetTokenRepository _passwordResetTokenRepository;
+        private readonly IEmailService _emailService;
+        private readonly IConfiguration _configuration;
 
-        public AuthService(IUserRepository userRepository, IPasswordHasher<User> passwordHasher, ITokenService tokenService)
+        public AuthService(IUserRepository userRepository, IPasswordHasher<User> passwordHasher, ITokenService tokenService, IPasswordResetTokenRepository passwordResetTokenRepository, IEmailService emailService, IConfiguration configuration)
         {
             _userRepository = userRepository;
             _passwordHasher = passwordHasher;
             _tokenService = tokenService;
+            _passwordResetTokenRepository = passwordResetTokenRepository;
+            _emailService = emailService;
+            _configuration = configuration;
         }
 
         private static UserDto ToDto(User user)
@@ -102,6 +111,53 @@ namespace BlackAuraCoffee.Api.Services
             user.PasswordHash = _passwordHasher.HashPassword(user, newPassword);
             user.MustChangePassword = false;
             await _userRepository.SaveChangesAsync();      
+        }
+        private static string HashToken(string token)
+        {
+            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+        }
+
+        public async Task ForgotPasswordAsync(string email)
+        {
+            var user = await _userRepository.GetByEmailAsync(email.Trim().ToLowerInvariant());
+            if (user == null || !user.IsActive)
+            {
+                return;
+            }
+
+            var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+            var settings = _configuration.GetSection("PasswordReset");
+            var expiresMinutes = int.Parse(settings["ExpiresMinutes"]!);
+
+            await _passwordResetTokenRepository.AddAsync(new PasswordResetToken
+            {
+                UserId = user.Id,
+                TokenHash = HashToken(token),
+                ExpiresAt = DateTime.UtcNow.AddMinutes(expiresMinutes)
+            });
+
+            var link = $"{settings["ResetUrl"]}?token={token}";
+            var body = $"<p>Merhaba {user.FirstName},</p>" +
+                       $"<p>Şifreni sıfırlamak için <a href=\"{link}\">buraya tıkla</a>. Bağlantı {expiresMinutes} dakika geçerlidir.</p>" +
+                       "<p>Bu isteği sen yapmadıysan bu e-postayı dikkate alma.</p>";
+
+            await _emailService.SendAsync(user.Email, "Black Aura Coffee - Şifre sıfırlama", body);
+        }
+
+        public async Task ResetPasswordAsync(string token, string newPassword)
+        {
+            var resetToken = await _passwordResetTokenRepository.GetByTokenHashAsync(HashToken(token));
+            if (resetToken == null || resetToken.UsedAt != null || resetToken.ExpiresAt < DateTime.UtcNow)
+            {
+                throw new BadRequestException("Sıfırlama bağlantısı geçersiz veya süresi dolmuş.");
+            }
+
+            var user = resetToken.User;
+            user.PasswordHash = _passwordHasher.HashPassword(user, newPassword);
+            user.MustChangePassword = false;
+            resetToken.UsedAt = DateTime.UtcNow;
+
+            await _passwordResetTokenRepository.SaveChangesAsync();
         }
     }
 }

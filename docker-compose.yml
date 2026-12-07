@@ -10,5 +10,12 @@ services:
     volumes:
       - sqldata:/var/opt/mssql
 
+  smtp4dev:
+    image: rnwood/smtp4dev
+    container_name: blackaura-smtp
+    ports:
+      - "5050:80"
+      - "2525:25"
+
 volumes:
   sqldata:

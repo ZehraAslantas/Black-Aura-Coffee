@@ -12,4 +12,5 @@ public interface IUserRepository
     Task<User?> GetByIdAsync(int id);
     Task<List<User>> GetByRoleAsync(UserRole role);
     Task SaveChangesAsync();
+    Task<User?> GetByEmailAsync(string email);
 }

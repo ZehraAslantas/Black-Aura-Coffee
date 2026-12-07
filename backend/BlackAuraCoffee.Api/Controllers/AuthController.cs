@@ -15,13 +15,17 @@ public class AuthController : ControllerBase
     private readonly IValidator<RegisterRequestDto> _registerValidator;
     private readonly IValidator<LoginRequestDto> _loginValidator;
     private readonly IValidator<ChangePasswordRequestDto> _changePasswordValidator;
+    private readonly IValidator<ForgotPasswordRequestDto> _forgotPasswordValidator;
+    private readonly IValidator<ResetPasswordWithTokenRequestDto> _resetPasswordWithTokenValidator;
 
-    public AuthController(IAuthService authService, IValidator<RegisterRequestDto> registerValidator, IValidator<LoginRequestDto> loginValidator, IValidator<ChangePasswordRequestDto> changePasswordValidator)
+    public AuthController(IAuthService authService, IValidator<RegisterRequestDto> registerValidator, IValidator<LoginRequestDto> loginValidator, IValidator<ChangePasswordRequestDto> changePasswordValidator, IValidator<ForgotPasswordRequestDto> forgotPasswordValidator, IValidator<ResetPasswordWithTokenRequestDto> resetPasswordWithTokenValidator)
     {
         _authService = authService;
         _registerValidator = registerValidator;
         _loginValidator = loginValidator;
         _changePasswordValidator = changePasswordValidator;
+        _forgotPasswordValidator = forgotPasswordValidator;
+        _resetPasswordWithTokenValidator = resetPasswordWithTokenValidator;
     }
 
     [HttpPost("register")]
@@ -72,6 +76,29 @@ public class AuthController : ControllerBase
         }
         var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         await _authService.ChangePasswordAsync(userId, request.CurrentPassword,request.NewPassword);
+        return NoContent();
+    }
+    [HttpPost("forgot-password")]
+    public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequestDto request)
+    {
+        var validation = await _forgotPasswordValidator.ValidateAsync(request);
+        if (!validation.IsValid)
+        {
+            return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
+        }
+        await _authService.ForgotPasswordAsync(request.Email);
+        return Ok(new { message = "E-posta adresi kayıtlıysa sıfırlama bağlantısı gönderildi." });
+    }
+
+    [HttpPost("reset-password")]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordWithTokenRequestDto request)
+    {
+        var validation = await _resetPasswordWithTokenValidator.ValidateAsync(request);
+        if (!validation.IsValid)
+        {
+            return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
+        }
+        await _authService.ResetPasswordAsync(request.Token, request.NewPassword);
         return NoContent();
     }
 }
