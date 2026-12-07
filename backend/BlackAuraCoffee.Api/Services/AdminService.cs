@@ -131,7 +131,8 @@ public class AdminService : IAdminService
             LastName = request.LastName.Trim(),
             Email = email,
             Phone = request.Phone.Trim(),
-            Role = UserRole.Kasa
+            Role = UserRole.Kasa,
+            MustChangePassword = true
         };
         user.PasswordHash = _passwordHasher.HashPassword(user, request.Password);
         await _userRepository.AddAsync(user);
@@ -171,6 +172,7 @@ public class AdminService : IAdminService
     {
         var staff = await GetStaffMemberAsync(id);
         staff.PasswordHash = _passwordHasher.HashPassword(staff, newPassword);
+        staff.MustChangePassword = true;
         await _userRepository.SaveChangesAsync();
 
     }

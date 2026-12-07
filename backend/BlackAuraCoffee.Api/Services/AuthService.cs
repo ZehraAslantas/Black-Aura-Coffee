@@ -74,7 +74,7 @@ namespace BlackAuraCoffee.Api.Services
 
             var userDto = ToDto(user);
 
-            return new LoginResponseDto(token, expiresAt, userDto);
+            return new LoginResponseDto(token, expiresAt, userDto, user.MustChangePassword);
         }
 
         public async Task<UserDto?> GetByIdAsync(int id)
@@ -100,6 +100,7 @@ namespace BlackAuraCoffee.Api.Services
                 throw new BadRequestException("Mevcut şifre hatalı.");
             }
             user.PasswordHash = _passwordHasher.HashPassword(user, newPassword);
+            user.MustChangePassword = false;
             await _userRepository.SaveChangesAsync();      
         }
     }
