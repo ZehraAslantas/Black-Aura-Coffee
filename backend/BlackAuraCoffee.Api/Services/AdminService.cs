@@ -14,13 +14,16 @@ public class AdminService : IAdminService
     private readonly ICategoryRepository _categoryRepository;
     private readonly IUserRepository _userRepository;
     private readonly IPasswordHasher<User> _passwordHasher;
+    private readonly IOrderRepository _orderRepository;
+    private const int LowStockThreshold = 5;
 
-    public AdminService(IProductRepository productRepository, ICategoryRepository categoryRepository, IUserRepository userRepository, IPasswordHasher<User> passwordHasher)
+    public AdminService(IProductRepository productRepository, ICategoryRepository categoryRepository, IUserRepository userRepository, IPasswordHasher<User> passwordHasher, IOrderRepository orderRepository)
     {
         _productRepository = productRepository;
         _categoryRepository = categoryRepository;
         _userRepository = userRepository;
         _passwordHasher = passwordHasher;
+        _orderRepository = orderRepository;
     }
 
     public async Task SetAvailabilityAsync(int productId, bool isAvailable)
@@ -170,5 +173,36 @@ public class AdminService : IAdminService
         staff.PasswordHash = _passwordHasher.HashPassword(staff, newPassword);
         await _userRepository.SaveChangesAsync();
 
+    }
+
+    public async Task<DailyReportDto> GetDailyReportAsync(DateOnly date)
+    {
+        var startUtc = DateTime.SpecifyKind(date.ToDateTime(TimeOnly.MinValue).AddHours(-3), DateTimeKind.Utc);
+        var endUtc = startUtc.AddDays(1);
+
+        var orders = await _orderRepository.GetByDateRangeAsync(startUtc, endUtc);
+        var validOrders = orders.Where(o => o.Status != OrderStatus.Cancelled).ToList();
+        var cancelledCount = orders.Count - validOrders.Count;
+        var totalRevenue = validOrders.Sum(o => o.TotalAmount);
+
+        var productSales = validOrders
+            .SelectMany(o => o.OrderItems)
+            .GroupBy(oi => oi.ProductName)
+            .Select(g => new ProductSalesDto(
+                g.Key,
+                g.First().Product?.Category.Name ?? "Bilinmiyor",
+                g.Sum(oi => oi.Quantity),
+                g.Sum(oi => oi.LineTotal)))
+            .OrderByDescending(ps => ps.Quantity)
+            .ToList();
+
+        var products = await _productRepository.GetAllAsync();
+        var stockAlerts = products
+            .Where(p => p.StockQuantity != null && p.StockQuantity <= LowStockThreshold)
+            .OrderBy(p => p.StockQuantity)
+            .Select(p => new StockAlertDto(p.Id, p.Name, p.StockQuantity!.Value))
+            .ToList();
+
+        return new DailyReportDto(date, validOrders.Count, cancelledCount, totalRevenue, productSales, stockAlerts);
     }
 }

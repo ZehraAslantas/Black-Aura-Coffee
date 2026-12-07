@@ -73,4 +73,14 @@ public class OrderRepository : IOrderRepository
                 .ThenInclude(oi => oi.Product)
             .FirstOrDefaultAsync(o => o.Id == id);
     }
+
+    public async Task<List<Order>> GetByDateRangeAsync(DateTime startUtc, DateTime endUtc)
+    {
+       return await _context.Orders
+            .Where(o => (o.CreatedAt >= startUtc && o.CreatedAt < endUtc))
+            .Include(o => o.OrderItems)
+            .ThenInclude(oi => oi.Product)
+            .ThenInclude(p => p.Category)
+            .ToListAsync();
+    }
 }

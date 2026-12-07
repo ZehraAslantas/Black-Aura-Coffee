@@ -11,4 +11,5 @@ public interface IOrderRepository
     Task SaveChangesAsync();
     Task<List<Order>> GetActiveOrdersAsync();
     Task<Order?> GetByIdForCancelAsync(int id);
-}
+    Task<List<Order>> GetByDateRangeAsync(DateTime startUtc, DateTime endUtc);
+ }

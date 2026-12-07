@@ -14,4 +14,5 @@ public interface IAdminService
     Task DeactivateStaffAsync(int id);
     Task ActivateStaffAsync(int id);
     Task ResetStaffPasswordAsync(int id, string newPassword);
+    Task<DailyReportDto> GetDailyReportAsync(DateOnly date);
 }

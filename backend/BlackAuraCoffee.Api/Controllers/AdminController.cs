@@ -61,7 +61,7 @@ public class AdminController : ControllerBase
     }
 
     [HttpGet("products")]
-    public async Task<IActionResult> GetAllProducts()
+    public async Task<ActionResult<List<AdminProductDto>>> GetAllProducts()
     {
         var products = await _adminService.GetAllProductsAsync();
         return Ok(products);
@@ -91,7 +91,7 @@ public class AdminController : ControllerBase
     }
 
     [HttpGet("staff")]
-    public async Task<IActionResult> GetStaff()
+    public async Task<ActionResult<List<StaffDto>>> GetStaff()
     {
         var staff = await _adminService.GetStaffAsync();
         return Ok(staff);
@@ -118,5 +118,13 @@ public class AdminController : ControllerBase
         }
         await _adminService.ResetStaffPasswordAsync(id, request.NewPassword);
         return NoContent();
+    }
+
+    [HttpGet("reports/daily")]
+    public async Task<ActionResult<DailyReportDto>> GetDailyReport([FromQuery] DateOnly? date)
+    {
+        var reportDate = date ?? DateOnly.FromDateTime(DateTime.UtcNow.AddHours(3));
+        var report = await _adminService.GetDailyReportAsync(reportDate);
+        return Ok(report);
     }
 }
