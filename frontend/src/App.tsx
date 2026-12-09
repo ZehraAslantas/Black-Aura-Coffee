@@ -1,22 +1,7 @@
 import { useState } from "react";
 import type { Product } from "./types/Product";
 import HomePage from "./pages/HomePage";
-
-interface ProductCardProps {
-  product: Product;
-  onAdd: () => void;
-}
-
-function ProductCard({ product, onAdd }: ProductCardProps) {
-  return (
-    <div>
-      <h3>{product.name}</h3>
-      <p>{product.price} TL</p>
-      <p>{product.category}</p>
-      <button onClick={onAdd}>Sepete ekle</button>
-    </div>
-  );
-}
+import ProductCard from "./components/ProductCard";
 
 const products: Product[] = [
   { id: 1, name: "Latte", price: 120, category: "Espresso Kahveler" },
