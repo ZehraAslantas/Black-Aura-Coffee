@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Category } from "../types/Category";
 import { getCategories } from "../services/api";
+import { Link } from "react-router";
 
 export default function HomePage() {
 
@@ -29,7 +30,9 @@ export default function HomePage() {
             {error && <p>{error}</p>}
             <ul>
                 {categories.map(c => (
-                    <li key={c.id}>{c.name}</li>
+                    <li key={c.id}>
+                        <Link to= {`/menu/${c.id}`}>{c.name}</Link>
+                    </li>
                 ))}
             </ul>
         </>
