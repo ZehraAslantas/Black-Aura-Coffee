@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Category } from "../types/Category";
 import { getCategories } from "../services/api";
-import { Link } from "react-router";
+import CategoryCard from "../components/CategoryCard";
 
 export default function HomePage() {
 
@@ -25,16 +25,18 @@ export default function HomePage() {
     }, []);
     return (
         <>
-            <h2>Kategoriler</h2>
-            {loading && <p>Yükleniyor...</p>}
-            {error && <p>{error}</p>}
-            <ul>
-                {categories.map(c => (
-                    <li key={c.id}>
-                        <Link to= {`/menu/${c.id}`}>{c.name}</Link>
-                    </li>
-                ))}
-            </ul>
+            <div className="row justify-content-center">
+                <div className="col-12 col-md-8">
+                    <h2 className="fs-3 fw-bold text-center fst-italic mb-4">KATEGORİLER</h2>
+                    {loading && <p className="text-center">Yükleniyor...</p>}
+                    {error && <p className="text-center text-danger">{error}</p>}
+                    <div className="d-grid gap-4">
+                        {categories.map(c => (
+                            <CategoryCard key={c.id} category={c} />
+                        ))}
+                    </div>
+                </div>
+            </div>
         </>
     );
 }
