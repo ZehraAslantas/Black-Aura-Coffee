@@ -5,17 +5,14 @@ import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import './index.css'
 import App from './App.tsx'
 import { BrowserRouter } from "react-router";
-
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+import { AuthProvider } from "./context/AuthContext";
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
 )

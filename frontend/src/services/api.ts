@@ -1,5 +1,7 @@
 import type { Category } from "../types/Category";
 import type { Product } from "../types/Product";
+import type { LoginRequest, LoginResponse, RegisterRequest, User } from "../types/Auth";
+
 
 const API_URL = "https://localhost:7264/api";
 
@@ -33,4 +35,16 @@ export async function getCategories(): Promise<Category[]> {
 }
 export async function getProducts (categoryId: number) : Promise<Product[]> {
   return request<Product[]>(`/products?categoryId=${categoryId}`);
+}
+export async function login(data:LoginRequest): Promise<LoginResponse> {
+  return request<LoginResponse>("/auth/login", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+export async function register(data: RegisterRequest): Promise<User> {
+  return request<User>("/auth/register",{
+    method: "POST",
+    body: JSON.stringify(data),
+  });
 }
