@@ -1,6 +1,14 @@
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { useAuth } from "../context/AuthContext";
 
 function Navbar() {
+    const { user, logout } = useAuth();
+    const navigate = useNavigate();
+
+    function handleLogout() {
+        logout();
+        navigate("/");
+    }
     return (
         <header>
             <nav className="navbar bg-body-tertiary">
@@ -9,6 +17,19 @@ function Navbar() {
                         <img src="/resim/blackaura.jpeg" className=" border border-dark rounded-circle me-2" alt="Black Aura Coffee logo"
                             style={{ width: 100, height: 100, objectFit: "cover" }} />
                         <strong>BLACK AURA COFFEE</strong></Link>
+                    <div className="d-flex align-items-center gap-2 ms-auto me-3">
+                        {user ? (
+                            <>
+                                <span>Merhaba, {user.firstName}</span>
+                                <button className="btn btn-outline-secondary btn-sm" type="button" onClick={handleLogout}>Çıkış</button>
+                            </>
+                        ) : (
+                            <>
+                            <Link className="btn btn-secondary btn-sm" to="/login">Giriş yap</Link>
+                            <Link className="btn btn-outline-secondary btn-sm" to="/register">Kayıt ol</Link>
+                            </>
+                        )}
+                    </div>
                     <button className="navbar-toggler"
                         type="button"
                         data-bs-toggle="offcanvas"
