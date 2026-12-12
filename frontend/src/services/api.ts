@@ -1,4 +1,5 @@
 import type { Category } from "../types/Category";
+import type { Product } from "../types/Product";
 
 const API_URL = "https://localhost:7264/api";
 
@@ -29,4 +30,7 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
 
 export async function getCategories(): Promise<Category[]> {
   return request<Category[]>("/categories");
+}
+export async function getProducts (categoryId: number) : Promise<Product[]> {
+  return request<Product[]>(`/products?categoryId=${categoryId}`);
 }
