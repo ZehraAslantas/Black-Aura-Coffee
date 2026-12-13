@@ -77,3 +77,11 @@ export async function startCheckout(): Promise<CheckoutResponse>{
 export async function getOrder(id: number): Promise<Order>{
   return request<Order>(`/orders/${id}`);
 }
+export async function getMyOrders(): Promise<Order[]> {
+  return request<Order[]>("/orders");
+}
+export async function cancelOrder(id:number): Promise<void> {
+  return request<void>(`/orders/${id}/cancel`,{
+    method: "PUT",
+  });
+}

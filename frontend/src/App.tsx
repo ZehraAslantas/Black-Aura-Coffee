@@ -8,6 +8,7 @@ import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import CartPage from "./pages/CartPage";
 import PaymentResultPage from "./pages/PaymentResultPage";
+import OrdersPage from "./pages/OrdersPage";
 
 function App() {
   return (
@@ -22,6 +23,7 @@ function App() {
           <Route path="/register" element={<RegisterPage/>} />
           <Route path="/cart" element={<CartPage />} />
           <Route path="/payment/result" element={<PaymentResultPage />} />
+          <Route path="/orders" element={<OrdersPage />} />
         </Routes>
       </main>
       <Footer />

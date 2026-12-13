@@ -21,6 +21,7 @@ function Navbar() {
                         {user ? (
                             <>
                                 <Link className="btn btn-secondary btn-sm" to="/cart">Sepetim</Link>
+                                <Link className="btn btn-outline-secondary btn-sm" to="/orders">Siparişlerim</Link>
                                 <span>Merhaba, {user.firstName}</span>
                                 <button className="btn btn-outline-secondary btn-sm" type="button" onClick={handleLogout}>Çıkış</button>
                             </>
