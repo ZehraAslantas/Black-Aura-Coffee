@@ -2,7 +2,8 @@ import type { Category } from "../types/Category";
 import type { Product } from "../types/Product";
 import type { LoginRequest, LoginResponse, RegisterRequest, User } from "../types/Auth";
 import type { AddCartItemRequest, Cart, UpdateCartItemRequest } from "../types/Cart";
-
+import type { CheckoutResponse } from "../types/Payment";
+import type { Order } from "../types/Order";
 const API_URL = "https://localhost:7264/api";
 
 export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -67,4 +68,12 @@ export async function removeCartItem(id: number): Promise<Cart> {
   return request<Cart>(`/cart/items/${id}`, {
     method: "DELETE",
   });
+}
+export async function startCheckout(): Promise<CheckoutResponse>{
+  return request<CheckoutResponse>("/payments/checkout",{
+    method: "POST",
+  });
+}
+export async function getOrder(id: number): Promise<Order>{
+  return request<Order>(`/orders/${id}`);
 }

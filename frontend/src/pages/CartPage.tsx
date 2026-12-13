@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { Cart } from "../types/Cart";
-import { getCart, updateCartItem, removeCartItem } from "../services/api";
-
+import { getCart, updateCartItem, removeCartItem, startCheckout } from "../services/api";
 export default function CartPage() {
   const [cart, setCart] = useState<Cart | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
+  const [paying, setPaying] = useState(false);
   useEffect(() => {
     async function loadCart() {
       try {
@@ -36,6 +35,17 @@ export default function CartPage() {
       setCart(await removeCartItem(id));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Ürün silinemedi.");
+    }
+  }
+  async function handleCheckout() {
+    setError(null);
+    setPaying(true);
+    try {
+      const { paymentPageUrl } = await startCheckout();
+      window.location.href = paymentPageUrl;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Ödeme başlatılamadı.");
+      setPaying(false);
     }
   }
 
@@ -78,7 +88,9 @@ export default function CartPage() {
             </ul>
             <div className="d-flex justify-content-between align-items-center">
               <span className="fs-4 fw-bold">Toplam: <span className="text-success">{cart.totalAmount} ₺</span></span>
-              <button type="button" className="btn btn-secondary" disabled>Ödemeye geç</button>
+              <button type="button" className="btn btn-secondary" disabled={paying} onClick={handleCheckout}>
+                {paying ? "Yönlendiriliyor..." : "Ödemeye geç"}
+              </button>
             </div>
           </>
         )}

@@ -2,6 +2,7 @@
 using BlackAuraCoffee.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using BlackAuraCoffee.Api.Exceptions;
 
 namespace BlackAuraCoffee.Api.Controllers;
 
@@ -10,10 +11,12 @@ namespace BlackAuraCoffee.Api.Controllers;
 public class PaymentsController : ControllerBase
 {
     private readonly IPaymentService _paymentService;
+    private readonly string _frontendUrl;
 
-    public PaymentsController(IPaymentService paymentService)
+    public PaymentsController(IPaymentService paymentService, IConfiguration configuration)
     {
         _paymentService = paymentService;
+        _frontendUrl = configuration["Frontend:BaseUrl"]!;
     }
 
     [HttpPost("checkout")]
@@ -29,10 +32,16 @@ public class PaymentsController : ControllerBase
     [AllowAnonymous]
     public async Task<IActionResult> Callback([FromForm] string token)
     {
-        var order = await _paymentService.HandleCallbackAsync(token, GetIp());
-        return Ok(order);
+        try
+        {
+            var order = await _paymentService.HandleCallbackAsync(token, GetIp());
+            return Redirect($"{_frontendUrl}/payment/result?orderId={order.Id}");
+        }
+        catch (BadRequestException ex)
+        {
+            return Redirect($"{_frontendUrl}/payment/result?error={Uri.EscapeDataString(ex.Message)}");
+        }
     }
-
     private int GetUserId() => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
     private string GetIp()
