@@ -20,13 +20,14 @@ function Navbar() {
                     <div className="d-flex align-items-center gap-2 ms-auto me-3">
                         {user ? (
                             <>
+                                <Link className="btn btn-secondary btn-sm" to="/cart">Sepetim</Link>
                                 <span>Merhaba, {user.firstName}</span>
                                 <button className="btn btn-outline-secondary btn-sm" type="button" onClick={handleLogout}>Çıkış</button>
                             </>
                         ) : (
                             <>
-                            <Link className="btn btn-secondary btn-sm" to="/login">Giriş yap</Link>
-                            <Link className="btn btn-outline-secondary btn-sm" to="/register">Kayıt ol</Link>
+                                <Link className="btn btn-secondary btn-sm" to="/login">Giriş yap</Link>
+                                <Link className="btn btn-outline-secondary btn-sm" to="/register">Kayıt ol</Link>
                             </>
                         )}
                     </div>

@@ -1,5 +1,8 @@
 import { useState } from "react";
 import type { Product } from "../types/Product";
+import { useNavigate } from "react-router";
+import { useAuth } from "../context/AuthContext"
+import { addCartItem } from "../services/api";
 
 interface ProductCardProps {
   product: Product;
@@ -10,12 +13,34 @@ function ProductCard({ product }: ProductCardProps) {
   const [sizeId, setSizeId] = useState(defaultSize?.id);
   const selectedSize = product.sizes.find(s => s.id === sizeId);
   const [optionIds, setOptionIds] = useState<number[]>([]);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
 
   function toggleOption(optionId: number) {
     if (optionIds.includes(optionId)) {
       setOptionIds(optionIds.filter(x => x !== optionId));
     } else {
       setOptionIds([...optionIds, optionId]);
+    }
+  }
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  async function handleAddToCart() {
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+    if (!sizeId) {
+      return;
+    }
+    setMessage("");
+    setError("");
+    try {
+      await addCartItem({ productSizeId: sizeId, optionIds, quantity: 1 });
+      setMessage("Sepete eklendi ✓");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Sepete eklenemedi.");
     }
   }
 
@@ -56,11 +81,13 @@ function ProductCard({ product }: ProductCardProps) {
           <div className="d-flex justify-content-between align-items-center mt-3">
             <span className="fw-bold fs-5 text-success">{totalPrice} ₺</span>
             {product.inStock ? (
-              <button type="button" className="btn btn-secondary btn-sm">Sepete Ekle</button>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={handleAddToCart}>Sepete Ekle</button>
             ) : (
               <span className="badge text-bg-danger">Tükendi</span>
             )}
           </div>
+          {message && <p className="text-success small mt-2 mb-0">{message}</p>}
+          {error && <p className="text-danger small mt-2 mb-0">{error}</p>}
         </div>
       </div>
     </div>

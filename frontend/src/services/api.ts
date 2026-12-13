@@ -1,7 +1,7 @@
 import type { Category } from "../types/Category";
 import type { Product } from "../types/Product";
 import type { LoginRequest, LoginResponse, RegisterRequest, User } from "../types/Auth";
-
+import type { AddCartItemRequest, Cart, UpdateCartItemRequest } from "../types/Cart";
 
 const API_URL = "https://localhost:7264/api";
 
@@ -33,18 +33,38 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
 export async function getCategories(): Promise<Category[]> {
   return request<Category[]>("/categories");
 }
-export async function getProducts (categoryId: number) : Promise<Product[]> {
+export async function getProducts(categoryId: number): Promise<Product[]> {
   return request<Product[]>(`/products?categoryId=${categoryId}`);
 }
-export async function login(data:LoginRequest): Promise<LoginResponse> {
+export async function login(data: LoginRequest): Promise<LoginResponse> {
   return request<LoginResponse>("/auth/login", {
     method: "POST",
     body: JSON.stringify(data),
   });
 }
 export async function register(data: RegisterRequest): Promise<User> {
-  return request<User>("/auth/register",{
+  return request<User>("/auth/register", {
     method: "POST",
     body: JSON.stringify(data),
+  });
+}
+export async function getCart(): Promise<Cart> {
+  return request<Cart>("/cart");
+}
+export async function addCartItem(data: AddCartItemRequest): Promise<Cart> {
+  return request<Cart>("/cart/items", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+export async function updateCartItem(id: number, data: UpdateCartItemRequest): Promise<Cart> {
+  return request<Cart>(`/cart/items/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
+export async function removeCartItem(id: number): Promise<Cart> {
+  return request<Cart>(`/cart/items/${id}`, {
+    method: "DELETE",
   });
 }
