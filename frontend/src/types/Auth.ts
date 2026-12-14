@@ -23,3 +23,17 @@ export interface RegisterRequest{
     phone: string;
     password: string;
 }
+export interface ChangePasswordRequest{
+    currentPassword: string;
+    newPassword: string;
+}
+export interface ForgotPasswordRequest{
+    email: string;
+}
+export interface ResetPasswordWithTokenRequest{
+    token: string;
+    newPassword: string;
+}
+export interface MessageResponse {
+    message: string;
+}

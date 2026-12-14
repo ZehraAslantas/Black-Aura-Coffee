@@ -1,6 +1,6 @@
 import type { Category } from "../types/Category";
 import type { Product } from "../types/Product";
-import type { LoginRequest, LoginResponse, RegisterRequest, User } from "../types/Auth";
+import type { ChangePasswordRequest, ForgotPasswordRequest, LoginRequest, LoginResponse, MessageResponse, RegisterRequest, ResetPasswordWithTokenRequest, User } from "../types/Auth";
 import type { AddCartItemRequest, Cart, UpdateCartItemRequest } from "../types/Cart";
 import type { CheckoutResponse } from "../types/Payment";
 import type { Order } from "../types/Order";
@@ -69,19 +69,37 @@ export async function removeCartItem(id: number): Promise<Cart> {
     method: "DELETE",
   });
 }
-export async function startCheckout(): Promise<CheckoutResponse>{
-  return request<CheckoutResponse>("/payments/checkout",{
+export async function startCheckout(): Promise<CheckoutResponse> {
+  return request<CheckoutResponse>("/payments/checkout", {
     method: "POST",
   });
 }
-export async function getOrder(id: number): Promise<Order>{
+export async function getOrder(id: number): Promise<Order> {
   return request<Order>(`/orders/${id}`);
 }
 export async function getMyOrders(): Promise<Order[]> {
   return request<Order[]>("/orders");
 }
-export async function cancelOrder(id:number): Promise<void> {
-  return request<void>(`/orders/${id}/cancel`,{
+export async function cancelOrder(id: number): Promise<void> {
+  return request<void>(`/orders/${id}/cancel`, {
     method: "PUT",
+  });
+}
+export async function changePassword(data: ChangePasswordRequest): Promise<void> {
+  return request<void>("/auth/change-password", {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
+export async function forgotPassword(data: ForgotPasswordRequest): Promise<MessageResponse> {
+  return request<MessageResponse>("/auth/forgot-password", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+export async function resetPassword(data: ResetPasswordWithTokenRequest): Promise<void> {
+  return request<void>("/auth/reset-password", {
+    method: "POST",
+    body: JSON.stringify(data),
   });
 }

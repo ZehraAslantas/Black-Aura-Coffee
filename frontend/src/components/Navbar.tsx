@@ -23,6 +23,7 @@ function Navbar() {
                                 <Link className="btn btn-secondary btn-sm" to="/cart">Sepetim</Link>
                                 <Link className="btn btn-outline-secondary btn-sm" to="/orders">Siparişlerim</Link>
                                 <span>Merhaba, {user.firstName}</span>
+                                <Link className="btn btn-outline-secondary btn-sm" to="/change-password">Şifre</Link>
                                 <button className="btn btn-outline-secondary btn-sm" type="button" onClick={handleLogout}>Çıkış</button>
                             </>
                         ) : (
