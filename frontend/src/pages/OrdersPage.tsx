@@ -22,18 +22,18 @@ export default function OrdersPage() {
         loadOrders();
     }, []);
 
-  async function handleCancel(id: number) {
-    if (!window.confirm("Siparişi iptal etmek istediğine emin misin? Ödemen iade edilecek.")) {
-      return;
+    async function handleCancel(id: number) {
+        if (!window.confirm("Siparişi iptal etmek istediğine emin misin? Ödemen iade edilecek.")) {
+            return;
+        }
+        setError(null);
+        try {
+            await cancelOrder(id);
+            setOrders(await getMyOrders());
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Sipariş iptal edilemedi.");
+        }
     }
-    setError(null);
-    try {
-      await cancelOrder(id);
-      setOrders(await getMyOrders());
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Sipariş iptal edilemedi.");
-    }
-  }
 
     if (loading) return <p className="text-center">Yükleniyor...</p>;
 
