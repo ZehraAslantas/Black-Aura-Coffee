@@ -22,6 +22,9 @@ function InfoPanel() {
                         <h6 className="fw-bold border-bottom pb-2">Hesabım</h6>
                         <p className="mb-3">Merhaba, {user.firstName}</p>
                         <div className="d-grid gap-2">
+                            {(user.role === "Kasa" || user.role === "Yonetici") && (
+                                <button type="button" className="btn btn-light btn-sm" data-bs-dismiss="offcanvas" onClick={() => navigate("/cashier")}>Kasa paneli</button>
+                            )}
                             <button type="button" className="btn btn-outline-light btn-sm" data-bs-dismiss="offcanvas" onClick={() => navigate("/change-password")}>Şifre değiştir</button>
                             <button type="button" className="btn btn-outline-danger btn-sm" data-bs-dismiss="offcanvas" onClick={handleLogout}>Çıkış yap</button>
                         </div>

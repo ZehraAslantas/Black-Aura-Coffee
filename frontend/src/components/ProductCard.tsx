@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Product } from "../types/Product";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useAuth } from "../context/AuthContext"
 import { addCartItem } from "../services/api";
 
@@ -86,8 +86,12 @@ function ProductCard({ product }: ProductCardProps) {
               <span className="badge text-bg-danger">Tükendi</span>
             )}
           </div>
-          {message && <p className="text-success small mt-2 mb-0">{message}</p>}
-          {error && <p className="text-danger small mt-2 mb-0">{error}</p>}
+          {message && (
+            <div className="mt-2">
+              <p className="text-success small mb-1">{message}</p>
+              <Link to="/cart" className="btn btn-outline-success btn-sm w-100">Sepete git</Link>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -4,6 +4,7 @@ import type { ChangePasswordRequest, ForgotPasswordRequest, LoginRequest, LoginR
 import type { AddCartItemRequest, Cart, UpdateCartItemRequest } from "../types/Cart";
 import type { CheckoutResponse } from "../types/Payment";
 import type { Order } from "../types/Order";
+import type { CashierOrder } from "../types/Cashier";
 const API_URL = "https://localhost:7264/api";
 
 export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -101,5 +102,18 @@ export async function resetPassword(data: ResetPasswordWithTokenRequest): Promis
   return request<void>("/auth/reset-password", {
     method: "POST",
     body: JSON.stringify(data),
+  });
+}
+export async function getActiveOrders(): Promise<CashierOrder[]> {
+  return request<CashierOrder[]>("/cashier/orders");
+}
+export async function advanceOrder(id: number): Promise<void> {
+  return request<void>(`/cashier/orders/${id}/advance`, {
+    method: "PUT",
+  });
+}
+export async function cashierCancelOrder(id: number): Promise<void> {
+  return request<void>(`/cashier/orders/${id}/cancel`, {
+    method: "PUT",
   });
 }

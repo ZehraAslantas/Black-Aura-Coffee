@@ -88,9 +88,12 @@ export default function CartPage() {
             </ul>
             <div className="d-flex justify-content-between align-items-center">
               <span className="fs-4 fw-bold">Toplam: <span className="text-success">{cart.totalAmount} ₺</span></span>
-              <button type="button" className="btn btn-secondary" disabled={paying} onClick={handleCheckout}>
-                {paying ? "Yönlendiriliyor..." : "Ödemeye geç"}
-              </button>
+              <div className="d-flex gap-2">
+                <Link to="/" className="btn btn-outline-secondary">Alışverişe devam et</Link>
+                <button type="button" className="btn btn-secondary" disabled={paying} onClick={handleCheckout}>
+                  {paying ? "Yönlendiriliyor..." : "Ödemeye geç"}
+                </button>
+              </div>
             </div>
           </>
         )}

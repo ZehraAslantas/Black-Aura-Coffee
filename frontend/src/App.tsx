@@ -13,6 +13,7 @@ import OrderNotifications from "./components/OrderNotifications";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import ChangePasswordPage from "./pages/ChangePasswordPage";
+import CashierPage from "./pages/CashierPage";
 
 function App() {
   return (
@@ -32,6 +33,7 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />        
           <Route path="/change-password" element={<ChangePasswordPage />} />
+          <Route path="/cashier" element={<CashierPage />} />        
         </Routes>
       </main>
       <Footer />

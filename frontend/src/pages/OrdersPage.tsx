@@ -41,6 +41,9 @@ export default function OrdersPage() {
         <div className="row justify-content-center">
             <div className="col-12 col-lg-8">
                 <h2 className="fs-3 fw-bold text-center fst-italic mb-4">SİPARİŞLERİM</h2>
+                <div className="text-center mb-4">
+                    <Link to="/" className="btn btn-outline-secondary btn-sm">Menüye dön</Link>
+                </div>
                 {error && <div className="alert alert-danger">{error}</div>}
 
                 {orders.length === 0 ? (

@@ -5,6 +5,8 @@ using BlackAuraCoffee.Api.Exceptions;
 using BlackAuraCoffee.Api.External;
 using BlackAuraCoffee.Api.Repositories.Interfaces;
 using BlackAuraCoffee.Api.Services.Interfaces;
+using BlackAuraCoffee.Api.Hubs;
+using Microsoft.AspNetCore.SignalR;
 
 namespace BlackAuraCoffee.Api.Services;
 
@@ -13,14 +15,15 @@ public class OrderService : IOrderService
     private readonly ICartRepository _cartRepository;
     private readonly IOrderRepository _orderRepository;
     private readonly IIyzicoService _iyzicoService;
+    private readonly IHubContext<OrderHub> _hubContext;
 
-    public OrderService(ICartRepository cartRepository, IOrderRepository orderRepository, IIyzicoService iyzicoService)
+    public OrderService(ICartRepository cartRepository, IOrderRepository orderRepository, IIyzicoService iyzicoService, IHubContext<OrderHub> hubContext)
     {
         _cartRepository = cartRepository;
         _orderRepository = orderRepository;
         _iyzicoService = iyzicoService;
+        _hubContext = hubContext;
     }
-
     public async Task<OrderDto> CreateOrderAsync(int userId, string iyzicoPaymentId, decimal paidAmount)
     {
         var cartItems = await _cartRepository.GetByUserIdAsync(userId);
@@ -162,5 +165,7 @@ public class OrderService : IOrderService
         order.CancelledAt = DateTime.UtcNow;
 
         await _orderRepository.SaveChangesAsync();
+        await _hubContext.Clients.Group(OrderHub.CashiersGroup)
+        .SendAsync("OrderCancelled", new { order.Id, order.OrderNumber });
     }
 }
