@@ -1,11 +1,9 @@
 import { useState } from "react";
 import type { SubmitEvent } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { changePassword } from "../services/api";
-import { useAuth } from "../context/AuthContext";
 
 export default function ChangePasswordPage() {
-  const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const isFirstLogin = searchParams.get("first") === "1";
   const [currentPassword, setCurrentPassword] = useState("");
@@ -39,15 +37,6 @@ export default function ChangePasswordPage() {
     } finally {
       setLoading(false);
     }
-  }
-
-  if (!user) {
-    return (
-      <div className="text-center">
-        <p>Şifreni değiştirmek için giriş yapmalısın.</p>
-        <Link to="/login" className="btn btn-secondary">Giriş yap</Link>
-      </div>
-    );
   }
 
   return (

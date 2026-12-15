@@ -20,6 +20,10 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
     },
   });
 
+  if (response.status === 401 && token) {
+    window.dispatchEvent(new Event("auth-expired"));
+  }
+
   if (!response.ok) {
     const problem = await response.json().catch(() => null);
     const validationMessage = problem?.errors ? Object.values(problem.errors).flat()[0] : null;

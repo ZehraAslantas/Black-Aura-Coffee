@@ -15,6 +15,7 @@ import ResetPasswordPage from "./pages/ResetPasswordPage";
 import ChangePasswordPage from "./pages/ChangePasswordPage";
 import CashierPage from "./pages/CashierPage";
 import AdminPage from "./pages/AdminPage";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
   return (
@@ -28,14 +29,14 @@ function App() {
           <Route path="/menu/:id" element={<MenuPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
-          <Route path="/cart" element={<CartPage />} />
-          <Route path="/payment/result" element={<PaymentResultPage />} />
-          <Route path="/orders" element={<OrdersPage />} />
+          <Route path="/cart" element={<ProtectedRoute roles={["Musteri"]}><CartPage /></ProtectedRoute>} />
+          <Route path="/orders" element={<ProtectedRoute roles={["Musteri"]}><OrdersPage /></ProtectedRoute>} />
+          <Route path="/payment/result" element={<ProtectedRoute roles={["Musteri"]}><PaymentResultPage /></ProtectedRoute>} />
+          <Route path="/change-password" element={<ProtectedRoute><ChangePasswordPage /></ProtectedRoute>} />
+          <Route path="/cashier" element={<ProtectedRoute roles={["Kasa", "Yonetici"]}><CashierPage /></ProtectedRoute>} />
+          <Route path="/admin" element={<ProtectedRoute roles={["Yonetici"]}><AdminPage /></ProtectedRoute>} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="/reset-password" element={<ResetPasswordPage />} />        
-          <Route path="/change-password" element={<ChangePasswordPage />} />
-          <Route path="/cashier" element={<CashierPage />} />        
-          <Route path="/admin" element={<AdminPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
         </Routes>
       </main>
       <Footer />

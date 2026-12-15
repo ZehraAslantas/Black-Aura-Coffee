@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useState, useEffect } from "react";
 import type { ReactNode } from "react";
 import type { LoginResponse, User } from "../types/Auth";
 
@@ -40,6 +40,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearStorage();
     setUser(null);
   }
+  useEffect(() => {
+    function handleExpired() {
+      clearStorage();
+      setUser(null);
+    }
+    window.addEventListener("auth-expired", handleExpired);
+    return () => window.removeEventListener("auth-expired", handleExpired);
+  }, []);
 
   return (
     <AuthContext.Provider value={{ user, saveLogin, logout }}>
