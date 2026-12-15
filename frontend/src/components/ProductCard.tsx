@@ -92,6 +92,7 @@ function ProductCard({ product }: ProductCardProps) {
               <Link to="/cart" className="btn btn-outline-success btn-sm w-100">Sepete git</Link>
             </div>
           )}
+          {error && <p className="text-danger small mt-2 mb-0">{error}</p>}
         </div>
       </div>
     </div>
