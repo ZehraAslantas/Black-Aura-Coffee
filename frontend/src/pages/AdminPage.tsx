@@ -1,6 +1,8 @@
 import { useState } from "react";
 import AdminProducts from "../components/admin/AdminProducts";
 import AdminNewProduct from "../components/admin/AdminNewProduct";
+import AdminStaff from "../components/admin/AdminStaff";
+import AdminReport from "../components/admin/AdminReport";
 
 const tabs = [
     { key: "products", label: "Ürünler" },
@@ -32,9 +34,8 @@ export default function AdminPage() {
             {notice && <div className="alert alert-success">{notice}</div>}
             {activeTab === "products" && <AdminProducts />}
             {activeTab === "newProduct" && <AdminNewProduct onCreated={handleProductCreated} />}
-            {activeTab === "staff" && <p className="text-secondary">Yakında.</p>}
-            {activeTab === "report" && <p className="text-secondary">Yakında.</p>}
+            {activeTab === "staff" && <AdminStaff />}
+            {activeTab === "report" && <AdminReport />}
         </>
-
     );
 }

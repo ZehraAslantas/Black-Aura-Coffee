@@ -5,7 +5,7 @@ import type { AddCartItemRequest, Cart, UpdateCartItemRequest } from "../types/C
 import type { CheckoutResponse } from "../types/Payment";
 import type { Order } from "../types/Order";
 import type { CashierOrder } from "../types/Cashier";
-import type { AdminProduct, CreateProductRequest } from "../types/Admin";
+import type { AdminProduct, CreateProductRequest, DailyReport, Staff } from "../types/Admin";
 const API_URL = "https://localhost:7264/api";
 
 export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -140,13 +140,42 @@ export async function updateSizePrice(id: number, price: number): Promise<void> 
   });
 }
 export async function createProduct(data: CreateProductRequest): Promise<AdminProduct> {
-  return request<AdminProduct>("/admin/products",{
+  return request<AdminProduct>("/admin/products", {
     method: "POST",
     body: JSON.stringify(data),
   });
 }
 export async function clearCart(): Promise<void> {
-  return request<void>("/cart",{
-    method: "DELETE",  
-  })
+  return request<void>("/cart", {
+    method: "DELETE",
+  });
+}
+export async function getStaff(): Promise<Staff[]> {
+  return request<Staff[]>("/admin/staff");
+}
+export async function createStaff(data: RegisterRequest): Promise<Staff> {
+  return request<Staff>("/admin/staff", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+export async function deactivateStaff(id: number): Promise<void> {
+  return request<void>(`/admin/staff/${id}/deactivate`, {
+    method: "PUT",
+  });
+}
+export async function activateStaff(id: number): Promise<void> {
+  return request<void>(`/admin/staff/${id}/activate`, {
+    method: "PUT",
+  });
+
+}
+export async function resetStaffPassword(id: number, newPassword: string): Promise<void> {
+  return request<void>(`/admin/staff/${id}/password`, {
+    method: "PUT",
+    body: JSON.stringify({ newPassword }),
+  });
+}
+export async function getDailyReport(date: string): Promise<DailyReport> {
+  return request<DailyReport>(`/admin/reports/daily?date=${date}`);
 }
