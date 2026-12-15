@@ -20,8 +20,12 @@ function Navbar() {
                                         <Link className="btn btn-outline-secondary btn-sm" to="/orders">Siparişlerim</Link>
                                     </>
                                 )}
-                                {(user.role === "Kasa" || user.role === "Yonetici") && (
+                                {( user.role === "Kasa") && (
                                     <Link className="btn btn-secondary btn-sm" to="/cashier">Kasa paneli</Link>
+
+                                )}
+                                {user.role === "Yonetici" && (
+                                    <Link className="btn btn-outline-secondary btn-sm" to="/admin">Yönetici paneli</Link>
                                 )}
                                 <span>Merhaba, {user.firstName}</span>
                             </>

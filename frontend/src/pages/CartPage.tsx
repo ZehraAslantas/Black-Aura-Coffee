@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { Cart } from "../types/Cart";
-import { getCart, updateCartItem, removeCartItem, startCheckout } from "../services/api";
+import { getCart, updateCartItem, removeCartItem, startCheckout, clearCart } from "../services/api";
 export default function CartPage() {
   const [cart, setCart] = useState<Cart | null>(null);
   const [loading, setLoading] = useState(true);
@@ -35,6 +35,18 @@ export default function CartPage() {
       setCart(await removeCartItem(id));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Ürün silinemedi.");
+    }
+  }
+  async function handleClear() {
+    if (!window.confirm("Sepetindeki tüm ürünler silinsin mi?")) {
+      return;
+    }
+    setError(null);
+    try {
+      await clearCart();
+      setCart(await getCart());
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Sepet temizlenemedi.");
     }
   }
   async function handleCheckout() {
@@ -86,6 +98,9 @@ export default function CartPage() {
                 </li>
               ))}
             </ul>
+            <div className="text-end mb-3">
+              <button type="button" className="btn btn-outline-danger btn-sm" onClick={handleClear}>Sepeti temizle</button>
+            </div>
             <div className="d-flex justify-content-between align-items-center">
               <span className="fs-4 fw-bold">Toplam: <span className="text-success">{cart.totalAmount} ₺</span></span>
               <div className="d-flex gap-2">

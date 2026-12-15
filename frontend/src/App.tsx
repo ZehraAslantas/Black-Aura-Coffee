@@ -14,6 +14,7 @@ import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import ChangePasswordPage from "./pages/ChangePasswordPage";
 import CashierPage from "./pages/CashierPage";
+import AdminPage from "./pages/AdminPage";
 
 function App() {
   return (
@@ -34,6 +35,7 @@ function App() {
           <Route path="/reset-password" element={<ResetPasswordPage />} />        
           <Route path="/change-password" element={<ChangePasswordPage />} />
           <Route path="/cashier" element={<CashierPage />} />        
+          <Route path="/admin" element={<AdminPage />} />
         </Routes>
       </main>
       <Footer />

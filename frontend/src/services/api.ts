@@ -5,6 +5,7 @@ import type { AddCartItemRequest, Cart, UpdateCartItemRequest } from "../types/C
 import type { CheckoutResponse } from "../types/Payment";
 import type { Order } from "../types/Order";
 import type { CashierOrder } from "../types/Cashier";
+import type { AdminProduct, CreateProductRequest } from "../types/Admin";
 const API_URL = "https://localhost:7264/api";
 
 export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -116,4 +117,36 @@ export async function cashierCancelOrder(id: number): Promise<void> {
   return request<void>(`/cashier/orders/${id}/cancel`, {
     method: "PUT",
   });
+}
+export async function getAdminProducts(): Promise<AdminProduct[]> {
+  return request<AdminProduct[]>("/admin/products");
+}
+export async function setProductAvailability(id: number, isAvailable: boolean): Promise<void> {
+  return request<void>(`/admin/products/${id}/availability`, {
+    method: "PUT",
+    body: JSON.stringify({ isAvailable }),
+  });
+}
+export async function updateProductStock(id: number, stockQuantity: number): Promise<void> {
+  return request<void>(`/admin/products/${id}/stock`, {
+    method: "PUT",
+    body: JSON.stringify({ stockQuantity }),
+  });
+}
+export async function updateSizePrice(id: number, price: number): Promise<void> {
+  return request<void>(`/admin/sizes/${id}/price`, {
+    method: "PUT",
+    body: JSON.stringify({ price }),
+  });
+}
+export async function createProduct(data: CreateProductRequest): Promise<AdminProduct> {
+  return request<AdminProduct>("/admin/products",{
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+export async function clearCart(): Promise<void> {
+  return request<void>("/cart",{
+    method: "DELETE",  
+  })
 }
