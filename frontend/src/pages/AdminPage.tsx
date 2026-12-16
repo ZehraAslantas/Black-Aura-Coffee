@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { useState } from "react";
 import AdminProducts from "../components/admin/AdminProducts";
 import AdminNewProduct from "../components/admin/AdminNewProduct";
@@ -22,6 +23,9 @@ export default function AdminPage() {
     return (
         <>
             <h2 className="fs-3 fw-bold text-center fst-italic mb-4">YÖNETİCİ PANELİ</h2>
+            <div className="d-flex justify-content-end mb-3">
+                <Link to="/" className="btn btn-outline-secondary btn-sm">Menüye dön</Link>
+            </div>
             <ul className="nav nav-tabs mb-4">
                 {tabs.map(tab => (
                     <li key={tab.key} className="nav-item">

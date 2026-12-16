@@ -109,6 +109,7 @@ public static class DbSeeder
         espresso.Products.Add(Drink("Flat White", "Çift shot espresso ve ipeksi mikro köpüklü süt.", "resim/espressoresim/flatwhite.avif", 225, 240, 255, true, true));
         espresso.Products.Add(Drink("Vanilyalı Latte", "Vanilya şurubuyla tatlandırılmış yumuşak bir latte.", "resim/espressoresim/vanilyalilatte.avif", 245, 260, 275, true, true));
         espresso.Products.Add(Drink("Bademli Latte", "Badem aromasıyla zenginleştirilmiş kremsi bir latte.", "resim/espressoresim/bademlilatte.avif", 250, 265, 280, true, true));
+        espresso.Products.Add(Drink("Fındıklı Latte", "Fındık şurubuyla tatlandırılmış latte.", "resim/espressoresim/findiklilatte.avif", 245, 260, 275, true, true));
         espresso.Products.Add(Drink("Mocha", "Espresso, çikolata sosu ve sıcak sütün buluşması.", "resim/espressoresim/mocha.avif", 255, 270, 285, true, true));
         espresso.Products.Add(Drink("Caramel Macchiato", "Vanilyalı süt, espresso ve üzerinde karamel sos.", "resim/espressoresim/caramelmacchiato.avif", 260, 275, 290, true, true));
         espresso.Products.Add(Drink("White Chocolate Mocha", "Beyaz çikolata sosu, espresso ve sıcak süt.", "resim/espressoresim/whitemocha.avif", 265, 280, 295, true, true));
@@ -139,6 +140,7 @@ public static class DbSeeder
         tatli.Products.Add(Dessert("Sütlü Çikolata", "Ağızda eriyen kremsi sütlü çikolata.", "resim/tatlilar/sütlücikolata.jpg", 200));
         tatli.Products.Add(Dessert("Fındıklı Çikolata", "Bütün fındıklarla dolu sütlü çikolata.", "resim/tatlilar/findikli.jpg", 200));
         tatli.Products.Add(Dessert("Ekler", "Çikolata kaplı, krema dolgulu klasik ekler.", "resim/tatlilar/ekler.jpg", 160));
+        tatli.Products.Add(Dessert("Tiramisu", "Kahveye batırılmış kedidili ve mascarpone kreması.", "resim/tatlilar/tiramisu.jpg", 220));
 
         paket.Products.Add(Package("Filtre Kahve Paketi", "Filtre kahve makineleri için öğütülmüş harman.", "resim/paketkahve/paketfiltre.jpg", 650, 1200));
         paket.Products.Add(Package("Çekirdek Kahve Paketi", "Evde taze öğütmek için bütün kavrulmuş çekirdek.", "resim/paketkahve/paketcekirdek.jpg", 700, 1300));
