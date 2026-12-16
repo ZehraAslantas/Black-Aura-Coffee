@@ -11,7 +11,7 @@ function CategoryCard({ category }: CategoryCardProps) {
       <img
         src={`/${category.imageUrl}`}
         className="card-img-top"
-        style={{ height: 300, objectFit: "cover" }}
+        style={{ aspectRatio: "21 / 9", objectFit: "cover" }}
         alt={category.name}
       />
       <div className="card-body">
