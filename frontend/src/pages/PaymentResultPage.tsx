@@ -51,7 +51,7 @@ export default function PaymentResultPage() {
                         </div>
                         <p className="fs-5 fw-bold">Toplam: <span className="text-success">{order.totalAmount} ₺</span></p>
                         <p className="small text-secondary">Siparişin hazır olunca sana haber vereceğiz.</p>
-                        <Link to="/" className="btn btn-secondary">Ana sayfaya dön</Link>
+                        <Link to="/" className="btn btn-secondary">Menüye Dön</Link>
                     </div>
                 </div>
             </div>

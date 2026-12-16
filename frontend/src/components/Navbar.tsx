@@ -3,6 +3,12 @@ import { useAuth } from "../context/AuthContext";
 
 function Navbar() {
     const { user } = useAuth();
+    const slogan =
+        user?.role === "Kasa"
+            ? { text: "Siparişler seni bekliyor, iyi mesailer", icon: "bi-receipt" }
+            : user?.role === "Yonetici"
+                ? { text: "Kafen senin ellerinde", icon: "bi-shop" }
+                : { text: "Sıra bekleme, kahven seni beklesin", icon: "bi-cup-hot" };
     return (
         <header>
             <nav className="navbar bg-body-tertiary">
@@ -11,7 +17,10 @@ function Navbar() {
                         <img src="/resim/blackaura.jpeg" className=" border border-dark rounded-circle me-2" alt="Black Aura Coffee logo"
                             style={{ width: 100, height: 100, objectFit: "cover" }} />
                         <strong>BLACK AURA COFFEE</strong></Link>
-                    <div className="d-flex align-items-center gap-2 ms-auto me-3">
+                    <span className="d-none d-lg-block ms-auto me-5 fst-italic text-white fw-semibold fs-5">
+                        {slogan.text} <i className={`bi ${slogan.icon} ms-1`}></i>
+                    </span>
+                    <div className="d-flex align-items-center gap-2 ms-auto ms-lg-0 me-3">
                         {user ? (
                             <>
                                 {user.role === "Musteri" && (
@@ -20,7 +29,7 @@ function Navbar() {
                                         <Link className="btn btn-outline-secondary btn-sm" to="/orders">Siparişlerim</Link>
                                     </>
                                 )}
-                                {( user.role === "Kasa") && (
+                                {(user.role === "Kasa") && (
                                     <Link className="btn btn-secondary btn-sm" to="/cashier">Kasa paneli</Link>
 
                                 )}
