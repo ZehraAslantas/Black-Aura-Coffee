@@ -1,4 +1,5 @@
 ﻿namespace BlackAuraCoffee.Api.Entities;
+using System.ComponentModel.DataAnnotations;
 
 public class Product
 {
@@ -10,6 +11,8 @@ public class Product
     public bool IsAvailable { get; set; } = true;
     public int? StockQuantity { get; set; }
 
+    [Timestamp]
+    public byte[] RowVersion { get; set; } = null!;
     public Category Category { get; set; } = null!;
     public ICollection<ProductSize> Sizes { get; set; } = new List<ProductSize>();
     public ICollection<ProductOption> ProductOptions { get; set; } = new List<ProductOption>();

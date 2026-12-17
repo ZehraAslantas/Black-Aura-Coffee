@@ -1,5 +1,6 @@
 ﻿using BlackAuraCoffee.Api.Exceptions;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace BlackAuraCoffee.Api.Middleware;
 
@@ -56,6 +57,18 @@ public class GlobalExceptionMiddleware
                 Title = ex.Message
             });
         }
+
+        catch (DbUpdateConcurrencyException)
+        {
+            _logger.LogWarning("Eşzamanlı güncelleme çakışması: {Path}", context.Request.Path);
+            context.Response.StatusCode = StatusCodes.Status409Conflict;
+            await context.Response.WriteAsJsonAsync(new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = "Bu kayıt siz işlem yaparken başka biri tarafından değiştirildi. Lütfen sayfayı yenileyip tekrar deneyin."
+            });
+        }
+
         catch (Exception ex)
         {
             _logger.LogError(ex, "Beklenmeyen hata: {Path}", context.Request.Path);

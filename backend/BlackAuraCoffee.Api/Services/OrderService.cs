@@ -7,6 +7,7 @@ using BlackAuraCoffee.Api.Hubs;
 using BlackAuraCoffee.Api.Repositories.Interfaces;
 using BlackAuraCoffee.Api.Services.Interfaces;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore;
 
 
 namespace BlackAuraCoffee.Api.Services;
@@ -73,9 +74,15 @@ public class OrderService : IOrderService
             if (group.Product.StockQuantity.HasValue)
                 group.Product.StockQuantity -= group.Quantity;
         }
-
-        await _orderRepository.CreateAsync(order, cartItems);
-        _logger.LogInformation("Sipariş {OrderId} ({OrderNumber}) oluşturuldu. Kullanıcı: {UserId}, Ödeme: {IyzicoPaymentId}", order.Id, order.OrderNumber, userId, iyzicoPaymentId);
+        try
+        {
+            await _orderRepository.CreateAsync(order, cartItems);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw new BadRequestException("Siz ödeme yaparken sepetinizdeki bir ürünün stoğu değişti.");
+        }
+         _logger.LogInformation("Sipariş {OrderId} ({OrderNumber}) oluşturuldu. Kullanıcı: {UserId}, Ödeme: {IyzicoPaymentId}", order.Id, order.OrderNumber, userId, iyzicoPaymentId);
         foreach (var group in productGroups)
         {
             if (group.Product.StockQuantity == 0)

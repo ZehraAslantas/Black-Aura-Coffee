@@ -1,4 +1,5 @@
-﻿using BlackAuraCoffee.Api.Entities.Enums;
+﻿using System.ComponentModel.DataAnnotations;
+using BlackAuraCoffee.Api.Entities.Enums;
 
 namespace BlackAuraCoffee.Api.Entities;
 
@@ -15,6 +16,8 @@ public class Order
     public DateTime? CancelledAt { get; set; }
     public DateTime? DeliveredAt { get; set; }
 
+    [Timestamp]
+    public byte[] RowVersion { get; set; } = null!;
     public User User { get; set; } = null!;
     public User? PreparedByUser { get; set; }
     public User? CancelledByUser { get; set; }
