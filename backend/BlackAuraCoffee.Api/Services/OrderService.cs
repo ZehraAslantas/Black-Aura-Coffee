@@ -3,10 +3,11 @@ using BlackAuraCoffee.Api.Entities;
 using BlackAuraCoffee.Api.Entities.Enums;
 using BlackAuraCoffee.Api.Exceptions;
 using BlackAuraCoffee.Api.External;
+using BlackAuraCoffee.Api.Hubs;
 using BlackAuraCoffee.Api.Repositories.Interfaces;
 using BlackAuraCoffee.Api.Services.Interfaces;
-using BlackAuraCoffee.Api.Hubs;
 using Microsoft.AspNetCore.SignalR;
+
 
 namespace BlackAuraCoffee.Api.Services;
 
@@ -16,14 +17,17 @@ public class OrderService : IOrderService
     private readonly IOrderRepository _orderRepository;
     private readonly IIyzicoService _iyzicoService;
     private readonly IHubContext<OrderHub> _hubContext;
+    private readonly ILogger<OrderService> _logger;
 
-    public OrderService(ICartRepository cartRepository, IOrderRepository orderRepository, IIyzicoService iyzicoService, IHubContext<OrderHub> hubContext)
+    public OrderService(ICartRepository cartRepository, IOrderRepository orderRepository, IIyzicoService iyzicoService, IHubContext<OrderHub> hubContext, ILogger<OrderService> logger)
     {
         _cartRepository = cartRepository;
         _orderRepository = orderRepository;
         _iyzicoService = iyzicoService;
         _hubContext = hubContext;
+        _logger = logger;
     }
+
     public async Task<OrderDto> CreateOrderAsync(int userId, string iyzicoPaymentId, decimal paidAmount)
     {
         var cartItems = await _cartRepository.GetByUserIdAsync(userId);
@@ -71,6 +75,13 @@ public class OrderService : IOrderService
         }
 
         await _orderRepository.CreateAsync(order, cartItems);
+        _logger.LogInformation("Sipariş {OrderId} ({OrderNumber}) oluşturuldu. Kullanıcı: {UserId}, Ödeme: {IyzicoPaymentId}", order.Id, order.OrderNumber, userId, iyzicoPaymentId);
+        foreach (var group in productGroups)
+        {
+            if (group.Product.StockQuantity == 0)
+                _logger.LogWarning("Ürün {ProductId} ({ProductName}) stoğu 0'a düştü", group.Product.Id, group.Product.Name);
+        }
+
 
         return ToDto(order);
     }
@@ -148,10 +159,13 @@ public class OrderService : IOrderService
         {
             var refunded = await _iyzicoService.CancelPaymentAsync(order.Payment.IyzicoPaymentId, ip);
             if (!refunded)
+            {
+                _logger.LogWarning("Sipariş {OrderId} için iade başarısız oldu. Ödeme: {IyzicoPaymentId}, Kullanıcı: {UserId}", order.Id, order.Payment.IyzicoPaymentId, userId);
                 throw new BadRequestException("İade işlemi başarısız oldu. Lütfen tekrar deneyin.");
-
+            }
             order.Payment.Status = PaymentStatus.Refunded;
             order.Payment.RefundedAt = DateTime.UtcNow;
+
         }
 
         foreach (var item in order.OrderItems)
@@ -165,6 +179,7 @@ public class OrderService : IOrderService
         order.CancelledAt = DateTime.UtcNow;
 
         await _orderRepository.SaveChangesAsync();
+        _logger.LogInformation("Sipariş {OrderId} ({OrderNumber}) iptal edildi. İptal eden: {UserId} ({CancelledBy})", order.Id, order.OrderNumber, userId, isStaff ? "Kasa" : "Müşteri");
         await _hubContext.Clients.Group(OrderHub.CashiersGroup)
         .SendAsync("OrderCancelled", new { order.Id, order.OrderNumber });
     }

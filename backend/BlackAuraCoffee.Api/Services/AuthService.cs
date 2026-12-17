@@ -19,8 +19,9 @@ namespace BlackAuraCoffee.Api.Services
         private readonly IPasswordResetTokenRepository _passwordResetTokenRepository;
         private readonly IEmailService _emailService;
         private readonly IConfiguration _configuration;
+        private readonly ILogger<AuthService> _logger;
 
-        public AuthService(IUserRepository userRepository, IPasswordHasher<User> passwordHasher, ITokenService tokenService, IPasswordResetTokenRepository passwordResetTokenRepository, IEmailService emailService, IConfiguration configuration)
+        public AuthService(IUserRepository userRepository, IPasswordHasher<User> passwordHasher, ITokenService tokenService, IPasswordResetTokenRepository passwordResetTokenRepository, IEmailService emailService, IConfiguration configuration, ILogger<AuthService> logger)
         {
             _userRepository = userRepository;
             _passwordHasher = passwordHasher;
@@ -28,6 +29,7 @@ namespace BlackAuraCoffee.Api.Services
             _passwordResetTokenRepository = passwordResetTokenRepository;
             _emailService = emailService;
             _configuration = configuration;
+            _logger = logger;
         }
 
         private static UserDto ToDto(User user)
@@ -67,16 +69,19 @@ namespace BlackAuraCoffee.Api.Services
             var user = await _userRepository.GetByPhoneAsync(phone);
             if (user == null)
             {
+                _logger.LogWarning("Kayıtlı olmayan telefon numarasıyla giriş denemesi");
                 throw new UnauthorizedException("Telefon veya şifre hatalı.");
             }
-            
+
             var result = _passwordHasher.VerifyHashedPassword(user,user.PasswordHash, request.Password);
             if (result == PasswordVerificationResult.Failed)
             {
+                _logger.LogWarning("Kullanıcı {UserId} için hatalı şifreyle giriş denemesi", user.Id);
                 throw new UnauthorizedException("Telefon veya şifre hatalı.");
             }
             if (user.IsActive == false)
             {
+                _logger.LogWarning("Pasif hesapla giriş denemesi. Kullanıcı: {UserId}", user.Id);
                 throw new UnauthorizedException("Hesabınız pasif durumda. Yöneticinizle görüşün.");
             }
             var (token, expiresAt) = _tokenService.CreateToken(user);
@@ -106,11 +111,13 @@ namespace BlackAuraCoffee.Api.Services
             var result = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, currentPassword);
             if (result == PasswordVerificationResult.Failed)
             {
+                _logger.LogWarning("Kullanıcı {UserId} şifre değiştirirken mevcut şifreyi hatalı girdi", userId);
                 throw new BadRequestException("Mevcut şifre hatalı.");
             }
             user.PasswordHash = _passwordHasher.HashPassword(user, newPassword);
             user.MustChangePassword = false;
-            await _userRepository.SaveChangesAsync();      
+            await _userRepository.SaveChangesAsync();
+            _logger.LogInformation("Kullanıcı {UserId} şifresini değiştirdi", userId);
         }
         private static string HashToken(string token)
         {
@@ -142,6 +149,7 @@ namespace BlackAuraCoffee.Api.Services
                        "<p>Bu isteği sen yapmadıysan bu e-postayı dikkate alma.</p>";
 
             await _emailService.SendAsync(user.Email, "Black Aura Coffee - Şifre sıfırlama", body);
+            _logger.LogInformation("Kullanıcı {UserId} için şifre sıfırlama e-postası gönderildi", user.Id);
         }
 
         public async Task ResetPasswordAsync(string token, string newPassword)
@@ -149,6 +157,7 @@ namespace BlackAuraCoffee.Api.Services
             var resetToken = await _passwordResetTokenRepository.GetByTokenHashAsync(HashToken(token));
             if (resetToken == null || resetToken.UsedAt != null || resetToken.ExpiresAt < DateTime.UtcNow)
             {
+                _logger.LogWarning("Geçersiz veya süresi dolmuş şifre sıfırlama bağlantısı kullanıldı");
                 throw new BadRequestException("Sıfırlama bağlantısı geçersiz veya süresi dolmuş.");
             }
 
@@ -158,6 +167,7 @@ namespace BlackAuraCoffee.Api.Services
             resetToken.UsedAt = DateTime.UtcNow;
 
             await _passwordResetTokenRepository.SaveChangesAsync();
+            _logger.LogInformation("Kullanıcı {UserId} şifresini sıfırlama bağlantısıyla yeniledi", user.Id);
         }
     }
 }

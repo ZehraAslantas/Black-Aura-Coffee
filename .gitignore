@@ -402,3 +402,4 @@ FodyWeavers.xsd
 .env
 Claude outputs/
 frontend-legacy/
+logs/

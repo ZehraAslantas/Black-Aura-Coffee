@@ -16,14 +16,16 @@ public class PaymentService : IPaymentService
     private readonly IOrderService _orderService;
     private readonly IIyzicoService _iyzicoService;
     private readonly IHubContext<OrderHub> _hubContext;
+    private readonly ILogger<PaymentService> _logger;
 
-    public PaymentService(ICartRepository cartRepository, IUserRepository userRepository, IOrderService orderService, IIyzicoService iyzicoService, IHubContext<OrderHub> hubContext)
+    public PaymentService(ICartRepository cartRepository, IUserRepository userRepository, IOrderService orderService, IIyzicoService iyzicoService, IHubContext<OrderHub> hubContext, ILogger<PaymentService> logger)
     {
         _cartRepository = cartRepository;
         _userRepository = userRepository;
         _orderService = orderService;
         _iyzicoService = iyzicoService;
         _hubContext = hubContext;
+        _logger = logger;
     }
 
     public async Task<string> StartCheckoutAsync(int userId, string ip, string callbackUrl)
@@ -79,7 +81,10 @@ public class PaymentService : IPaymentService
         var payment = await _iyzicoService.RetrievePaymentAsync(token);
 
         if (!payment.IsSuccess || payment.PaymentId == null)
+        {
+            _logger.LogWarning("Kullanıcı {UserId} için ödeme {PaymentId} başarısız oldu. Sebep: {ErrorMessage}", payment.BasketId, payment.PaymentId, payment.ErrorMessage);
             throw new BadRequestException("Ödeme başarısız oldu.");
+        }
 
         var existingOrder = await _orderService.GetByIyzicoPaymentIdAsync(payment.PaymentId);
         if (existingOrder != null)
@@ -99,7 +104,14 @@ public class PaymentService : IPaymentService
         }
         catch (BadRequestException ex)
         {
-            await _iyzicoService.CancelPaymentAsync(payment.PaymentId, ip);
+            var refunded = await _iyzicoService.CancelPaymentAsync(payment.PaymentId, ip);
+            if (!refunded)
+            {
+                _logger.LogError("Kullanıcı {UserId} için sipariş oluşturulamadı ve ödeme {PaymentId} iade EDİLEMEDİ. Tutar: {PaidPrice}, Sebep: {Reason}", userId, payment.PaymentId, payment.PaidPrice, ex.Message);
+                throw new BadRequestException($"{ex.Message} Ödemenizin iadesi sırasında bir sorun oluştu, lütfen bizimle iletişime geçin.");
+            }
+
+            _logger.LogWarning("Kullanıcı {UserId} için sipariş oluşturulamadı, ödeme {PaymentId} iade edildi. Tutar: {PaidPrice}, Sebep: {Reason}", userId, payment.PaymentId, payment.PaidPrice, ex.Message);
             throw new BadRequestException($"{ex.Message} Ödemeniz iade edildi.");
         }
         catch (DbUpdateException)

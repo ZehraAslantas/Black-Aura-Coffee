@@ -16,14 +16,16 @@ public class AdminService : IAdminService
     private readonly IPasswordHasher<User> _passwordHasher;
     private readonly IOrderRepository _orderRepository;
     private const int LowStockThreshold = 5;
+    private readonly ILogger<AdminService> _logger;
 
-    public AdminService(IProductRepository productRepository, ICategoryRepository categoryRepository, IUserRepository userRepository, IPasswordHasher<User> passwordHasher, IOrderRepository orderRepository)
+    public AdminService(IProductRepository productRepository, ICategoryRepository categoryRepository, IUserRepository userRepository, IPasswordHasher<User> passwordHasher, IOrderRepository orderRepository, ILogger<AdminService> logger)
     {
         _productRepository = productRepository;
         _categoryRepository = categoryRepository;
         _userRepository = userRepository;
         _passwordHasher = passwordHasher;
         _orderRepository = orderRepository;
+        _logger = logger;
     }
 
     public async Task SetAvailabilityAsync(int productId, bool isAvailable)
@@ -136,6 +138,7 @@ public class AdminService : IAdminService
         };
         user.PasswordHash = _passwordHasher.HashPassword(user, request.Password);
         await _userRepository.AddAsync(user);
+        _logger.LogInformation("Yeni personel eklendi. Kullanıcı: {UserId}, Rol: {Role}", user.Id, user.Role);
 
         return ToStaffDto(user);
     }
@@ -159,6 +162,7 @@ public class AdminService : IAdminService
         var staff = await GetStaffMemberAsync(id);
         staff.IsActive = false;
         await _userRepository.SaveChangesAsync();
+        _logger.LogInformation("Personel {UserId} pasif yapıldı", id);
     }
 
     public async Task ActivateStaffAsync(int id)
@@ -166,6 +170,7 @@ public class AdminService : IAdminService
         var staff = await GetStaffMemberAsync(id);
         staff.IsActive = true;
         await _userRepository.SaveChangesAsync();
+        _logger.LogInformation("Personel {UserId} aktif yapıldı", id);
     }
 
     public async Task ResetStaffPasswordAsync(int id, string newPassword)
@@ -174,6 +179,7 @@ public class AdminService : IAdminService
         staff.PasswordHash = _passwordHasher.HashPassword(staff, newPassword);
         staff.MustChangePassword = true;
         await _userRepository.SaveChangesAsync();
+        _logger.LogInformation("Personel {UserId} şifresi yönetici tarafından sıfırlandı", id);
 
     }
 
