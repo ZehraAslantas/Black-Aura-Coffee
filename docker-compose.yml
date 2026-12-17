@@ -17,5 +17,40 @@ services:
       - "5050:80"
       - "2525:25"
 
+  api:
+    build: ./backend/BlackAuraCoffee.Api
+    container_name: blackaura-api
+    depends_on:
+      - sqlserver
+      - smtp4dev
+    restart: on-failure
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=BlackAuraCoffeeDocker;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True"
+      Jwt__Key: ${JWT_KEY}
+      Iyzico__ApiKey: ${IYZICO_API_KEY}
+      Iyzico__SecretKey: ${IYZICO_SECRET_KEY}
+      Gemini__ApiKey: ${GEMINI_API_KEY}
+      Seed__KasaPhone: ${SEED_KASA_PHONE}
+      Seed__KasaPassword: ${SEED_KASA_PASSWORD}
+      Seed__AdminPhone: ${SEED_ADMIN_PHONE}
+      Seed__AdminPassword: ${SEED_ADMIN_PASSWORD}
+      Smtp__Host: smtp4dev
+      Smtp__Port: "25"
+      Frontend__BaseUrl: http://localhost:3000
+      PasswordReset__ResetUrl: http://localhost:3000/reset-password
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8080
+    container_name: blackaura-frontend
+    depends_on:
+      - api
+    ports:
+      - "3000:80"
+
 volumes:
   sqldata:

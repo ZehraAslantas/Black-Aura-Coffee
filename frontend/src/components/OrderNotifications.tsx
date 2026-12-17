@@ -14,7 +14,8 @@ function OrderNotifications() {
   const [notification, setNotification] = useState<OrderReadyMessage | null>(null);
 
   useEffect(() => {
-    if (!user) return;
+       setNotification(null);
+    if (!user || user.role !== "Musteri") return;
 
     const connection = new HubConnectionBuilder()
       .withUrl(HUB_URL, { accessTokenFactory: () => localStorage.getItem("token") ?? "" })
