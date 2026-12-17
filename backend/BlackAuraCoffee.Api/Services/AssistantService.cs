@@ -88,7 +88,7 @@ public class AssistantService : IAssistantService
 
         _logger.LogInformation("Asistan kullanıcı {UserId} için cevap verdi. Kalan hak: {Remaining}", userId, remaining);
 
-        return new AssistantChatResponseDto(result.Reply!, remaining, FindSuggestedProducts(result.Reply!, products));
+        return new AssistantChatResponseDto(result.Reply!, remaining, FindSuggestedProducts(result.Reply!, products, pastProductNames));
     }
 
     private static DateTime GetTodayStartUtc()
@@ -100,7 +100,7 @@ public class AssistantService : IAssistantService
     private static string BuildSystemPrompt(List<Product> products, List<string> pastProductNames)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("Sen Black Aura Coffee adlı kafenin menü asistanısın. Müşterilere menüden ürün önerir ve ürünler hakkında soruları cevaplarsın.");
+        sb.AppendLine("Sen Black Aura Coffee'nin asistanı Aura'sın. Müşterilere menüden ürün önerir ve ürünler hakkında soruları cevaplarsın.");
         sb.AppendLine();
         sb.AppendLine("KURALLAR:");
         sb.AppendLine("1. Sadece aşağıdaki MENÜ'deki ürünleri öner. Menüde olmayan ürün, fiyat ya da boyut uydurma.");
@@ -134,23 +134,29 @@ public class AssistantService : IAssistantService
         return sb.ToString();
     }
 
-    private static List<SuggestedProductDto> FindSuggestedProducts(string reply, List<Product> products)
+    private static List<SuggestedProductDto> FindSuggestedProducts(string reply, List<Product> products, List<string> excludedNames)
     {
         var remainingText = reply;
-        var suggestions = new List<SuggestedProductDto>();
+        var found = new List<(int Position, SuggestedProductDto Product)>();
 
         foreach (var product in products.OrderByDescending(p => p.Name.Length))
         {
-            if (!remainingText.Contains(product.Name, StringComparison.OrdinalIgnoreCase))
+            var position = remainingText.IndexOf(product.Name, StringComparison.OrdinalIgnoreCase);
+            if (position < 0)
                 continue;
 
-            suggestions.Add(new SuggestedProductDto(product.Id, product.Name, product.CategoryId));
-            remainingText = remainingText.Replace(product.Name, string.Empty, StringComparison.OrdinalIgnoreCase);
+            remainingText = remainingText.Replace(product.Name, new string(' ', product.Name.Length), StringComparison.OrdinalIgnoreCase);
 
-            if (suggestions.Count == MaxSuggestedProducts)
-                break;
+            if (excludedNames.Contains(product.Name))
+                continue;
+
+            found.Add((position, new SuggestedProductDto(product.Id, product.Name, product.CategoryId)));
         }
 
-        return suggestions;
+        return found
+            .OrderBy(f => f.Position)
+            .Select(f => f.Product)
+            .Take(MaxSuggestedProducts)
+            .ToList();
     }
 }

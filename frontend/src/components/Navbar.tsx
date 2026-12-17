@@ -1,5 +1,8 @@
-import { Link } from "react-router";
+import { Link, NavLink } from "react-router";
 import { useAuth } from "../context/AuthContext";
+
+const navButton = ({ isActive }: { isActive: boolean }) =>
+    `btn btn-sm ${isActive ? "btn-aura" : "btn-aura-outline"}`;
 
 function Navbar() {
     const { user } = useAuth();
@@ -11,37 +14,38 @@ function Navbar() {
                 : { text: "Sıra bekleme, kahven seni beklesin", icon: "bi-cup-hot" };
     return (
         <header>
-            <nav className="navbar bg-body-tertiary">
+            <nav className="navbar aura-navbar">
                 <div className="container-fluid">
-                    <Link className="navbar-brand d-flex align-items-center" to="/">
-                        <img src="/resim/blackaura.jpeg" className=" border border-dark rounded-circle me-2" alt="Black Aura Coffee logo"
+                    <Link className="navbar-brand d-flex align-items-center aura-brand" to="/">
+                        <img src="/resim/blackaura.jpeg" className="aura-logo rounded-circle me-2" alt="Black Aura Coffee logo"
                             style={{ width: 100, height: 100, objectFit: "cover" }} />
                         <strong>BLACK AURA COFFEE</strong></Link>
                     <span className="d-none d-lg-block ms-auto me-5 fst-italic text-white fw-semibold fs-5">
-                        {slogan.text} <i className={`bi ${slogan.icon} ms-1`}></i>
+                        {slogan.text} <i className={`bi ${slogan.icon} ms-1 aura-title`}></i>
                     </span>
                     <div className="d-flex align-items-center gap-2 ms-auto ms-lg-0 me-3">
                         {user ? (
                             <>
                                 {user.role === "Musteri" && (
                                     <>
-                                        <Link className="btn btn-secondary btn-sm" to="/cart">Sepetim</Link>
-                                        <Link className="btn btn-outline-secondary btn-sm" to="/orders">Siparişlerim</Link>
+                                        <NavLink className={navButton} to="/cart">Sepetim</NavLink>
+                                        <NavLink className={navButton} to="/orders">Siparişlerim</NavLink>
+                                        <NavLink className={navButton} to="/assistant"><i className="bi bi-stars me-1"></i>Asistan</NavLink>
                                     </>
                                 )}
                                 {(user.role === "Kasa") && (
-                                    <Link className="btn btn-secondary btn-sm" to="/cashier">Kasa paneli</Link>
+                                    <NavLink className={navButton} to="/cashier">Kasa paneli</NavLink>
 
                                 )}
                                 {user.role === "Yonetici" && (
-                                    <Link className="btn btn-outline-secondary btn-sm" to="/admin">Yönetici paneli</Link>
+                                    <NavLink className={navButton} to="/admin">Yönetici paneli</NavLink>
                                 )}
                                 <span>Merhaba, {user.firstName}</span>
                             </>
                         ) : (
                             <>
-                                <Link className="btn btn-secondary btn-sm" to="/login">Giriş yap</Link>
-                                <Link className="btn btn-outline-secondary btn-sm" to="/register">Kayıt ol</Link>
+                                <Link className="btn btn-aura btn-sm" to="/login">Giriş yap</Link>
+                                <Link className="btn btn-aura-outline btn-sm" to="/register">Kayıt ol</Link>
                             </>
                         )}
                     </div>

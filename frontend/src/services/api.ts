@@ -6,6 +6,7 @@ import type { CheckoutResponse } from "../types/Payment";
 import type { Order } from "../types/Order";
 import type { CashierOrder } from "../types/Cashier";
 import type { AdminProduct, CreateProductRequest, DailyReport, Staff } from "../types/Admin";
+import type { AssistantChatRequest,AssistantChatResponse, AssistantQuota } from "../types/Assistant";
 const API_URL = "https://localhost:7264/api";
 
 export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -182,4 +183,13 @@ export async function resetStaffPassword(id: number, newPassword: string): Promi
 }
 export async function getDailyReport(date: string): Promise<DailyReport> {
   return request<DailyReport>(`/admin/reports/daily?date=${date}`);
+}
+export async function getAssistantQuota(): Promise<AssistantQuota> {
+  return request<AssistantQuota>("/assistant/quota");
+}
+export async function sendAssistantMessage(data: AssistantChatRequest): Promise<AssistantChatResponse> {
+  return request<AssistantChatResponse>("/assistant/chat",{
+    method: "POST",
+    body: JSON.stringify(data)
+  });
 }

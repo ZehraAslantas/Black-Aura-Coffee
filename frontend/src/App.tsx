@@ -16,6 +16,7 @@ import ChangePasswordPage from "./pages/ChangePasswordPage";
 import CashierPage from "./pages/CashierPage";
 import AdminPage from "./pages/AdminPage";
 import ProtectedRoute from "./components/ProtectedRoute";
+import AssistantPage from "./pages/AssistantPage";
 
 function App() {
   return (
@@ -37,6 +38,7 @@ function App() {
           <Route path="/admin" element={<ProtectedRoute roles={["Yonetici"]}><AdminPage /></ProtectedRoute>} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/assistant" element={<ProtectedRoute roles={["Musteri"]}><AssistantPage /></ProtectedRoute>} />
         </Routes>
       </main>
       <Footer />
