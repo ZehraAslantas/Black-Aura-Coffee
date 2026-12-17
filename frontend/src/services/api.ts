@@ -7,7 +7,7 @@ import type { Order } from "../types/Order";
 import type { CashierOrder } from "../types/Cashier";
 import type { AdminProduct, CreateProductRequest, DailyReport, Staff } from "../types/Admin";
 import type { AssistantChatRequest,AssistantChatResponse, AssistantQuota } from "../types/Assistant";
-const API_URL = "https://localhost:7264/api";
+const API_URL = `${import.meta.env.VITE_API_URL}/api`;
 
 export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = localStorage.getItem("token");

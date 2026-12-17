@@ -4,7 +4,7 @@ import type { CashierOrder } from "../types/Cashier";
 import { getActiveOrders, advanceOrder, cashierCancelOrder } from "../services/api";
 import OrderItemsList from "../components/OrderItemsList";
 
-const HUB_URL = "https://localhost:7264/hubs/orders";
+const HUB_URL = `${import.meta.env.VITE_API_URL}/hubs/orders`;
 
 const columns = [
     { status: "Paid", title: "Ödendi", action: "Hazırlamaya başla" },

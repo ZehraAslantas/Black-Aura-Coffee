@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { HubConnectionBuilder, LogLevel } from "@microsoft/signalr";
 import { useAuth } from "../context/AuthContext";
 
-const HUB_URL = "https://localhost:7264/hubs/orders";
+const HUB_URL = `${import.meta.env.VITE_API_URL}/hubs/orders`;
 
 interface OrderReadyMessage {
   id: number;

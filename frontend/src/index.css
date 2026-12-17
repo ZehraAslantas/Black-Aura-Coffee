@@ -268,3 +268,9 @@ body {
   color: var(--aura-gold) !important;
   border: 1px solid var(--aura-gold-soft);
 }
+.aura-footer {
+  background: rgba(20, 16, 14, 0.85);
+  border-top: 1px solid var(--aura-gold-soft);
+  color: var(--aura-gold);
+  letter-spacing: 0.04em;
+}
