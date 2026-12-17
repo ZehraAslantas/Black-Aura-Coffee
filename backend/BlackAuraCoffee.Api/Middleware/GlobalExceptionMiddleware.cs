@@ -58,6 +58,16 @@ public class GlobalExceptionMiddleware
             });
         }
 
+        catch (TooManyRequestsException ex)
+        {
+            context.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+            await context.Response.WriteAsJsonAsync(new ProblemDetails
+            {
+                Status = StatusCodes.Status429TooManyRequests,
+                Title = ex.Message
+            });
+        }
+
         catch (DbUpdateConcurrencyException)
         {
             _logger.LogWarning("Eşzamanlı güncelleme çakışması: {Path}", context.Request.Path);
