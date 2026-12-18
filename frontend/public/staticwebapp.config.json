@@ -1,0 +1,6 @@
+{
+  "navigationFallback": {
+    "rewrite": "/index.html",
+    "exclude": ["/resim/*", "/*.{css,js,svg,png,jpg,jpeg,avif,webp,ico}"]
+  }
+}
