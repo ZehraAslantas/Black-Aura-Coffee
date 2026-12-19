@@ -6,8 +6,6 @@ Oturduğun yerden kahveni sipariş et, öde, hazır olunca bildirim al. **Black 
 
 🔗 **Canlı demo:** https://kind-mud-069586100.5.azurestaticapps.net
 
-> Backend ücretsiz planda çalıştığı için bir süre kullanılmadığında uykuya geçer. İlk açılışta menünün gelmesi 10–30 saniye sürebilir.
-
 ---
 
 ## ✨ Öne çıkanlar
