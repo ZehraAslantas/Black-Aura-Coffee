@@ -19,6 +19,26 @@ Oturduğun yerden kahveni sipariş et, öde, hazır olunca bildirim al. **Black 
 
 ---
 
+## 📸 Ekran görüntüleri
+
+![Ana sayfa](docs/screenshots/home.jpg)
+
+| Kategoriler | Menü |
+|---|---|
+| ![Kategoriler](docs/screenshots/categories.jpg) | ![Menü](docs/screenshots/menu.jpg) |
+| **Aura asistan** | **Sepet** |
+| ![Aura asistan](docs/screenshots/aura.jpg) | ![Sepet](docs/screenshots/cart.jpg) |
+| **Sipariş onayı** | **Siparişlerim** |
+| ![Sipariş onayı](docs/screenshots/order-success.jpg) | ![Siparişlerim](docs/screenshots/orders.jpg) |
+| **Kasa paneli** | **Yönetici paneli: ürünler** |
+| ![Kasa paneli](docs/screenshots/cashier.jpg) | ![Yönetici paneli: ürünler](docs/screenshots/admin-products.jpg) |
+| **Yönetici paneli: yeni ürün** | **Yönetici paneli: personel** |
+| ![Yönetici paneli: yeni ürün](docs/screenshots/admin-new-product.jpg) | ![Yönetici paneli: personel](docs/screenshots/admin-staff.jpg) |
+| **Yönetici paneli: günlük rapor** | |
+| ![Yönetici paneli: günlük rapor](docs/screenshots/admin-report.jpg) | |
+
+---
+
 ## 👥 Roller ve özellikler
 
 **Müşteri**
